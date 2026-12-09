@@ -1,32 +1,21 @@
 # 推送到 GitHub（当前状态与命令）
 
-## 当前状态
+## 当前状态：已推送 ✅
 
-本地仓库已完全就绪，**推送尚未执行**。原因：GitHub 连接器虽然已授权连上，但 `create_repository` 两次返回 `403 Resource not accessible by integration`——这是 GitHub App 的权限边界（App 无权创建个人仓库），不是授权失效，重新授权也解决不了。
+仓库已发布到 **https://github.com/MarxLuck/jianmian**，`main` 分支与 `v1.0` tag 均已推送，全部源码、文档、`docs/assets` 贴图与 `icon-themes` 图标主题完整。
 
-本地仓库：
-
-```
-429e315 见一面 v1.0: 首个开源发布（AI 生成，Unlicense 公有领域）
-```
-
-- 分支 `main`，无 remote，工作区干净
-- 历史已重建为单个干净提交：不含明文签名密码、不含个人作者名
-- 提交作者：`JianMian Contributors <noreply@users.noreply.github.com>`
 - 许可：**Unlicense**（公有领域，无需署名）
+- 提交作者：`JianMian Contributors <noreply@users.noreply.github.com>`
+- 历史为干净提交：不含明文签名密码、不含个人作者名
 - `keystore.jks`、`dist/*.apk`、`backup-icons/` 均被 `.gitignore` 排除
 
-## 只差一步：你手动建一个空仓库
+> GitHub 连接器（GitHub App）无权创建个人仓库（`403 Resource not accessible by integration`），所以仓库是在网页手动创建后，用本地 `git push` 推送的——这也是推荐方式，因为连接器的文件接口只接受文本，会损坏 PNG。
 
-在 GitHub 网页右上角 → **New repository**：
+## 待办（需在网页完成）
 
-| 项 | 值 |
-| --- | --- |
-| Repository name | `jianmian` |
-| Visibility | Public |
-| Initialize | **全部不要勾**（README / .gitignore / License 都别选） |
-
-建好后告诉我一声，我用已连接的 GitHub 连接器把文件推上去（含 `docs/assets` 的贴图、图标主题等全部资源）。
+1. **Releases → Create a new release**：选 tag `v1.0`，上传 `dist/JianMian_v1.0.apk` 作为附件
+2. **Settings → Pages**：Source 选 `Deploy from a branch`，Branch 选 `main` / `docs` → Save
+3. 仓库 **About** 处的描述与 topics（见下方建议值）
 
 ## 备选：一键脚本推送
 
