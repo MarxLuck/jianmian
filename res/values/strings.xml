@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">见一面</string>
+    <string name="ac_desc">用于在点击桌面头像图标后，自动在微信里搜索联系人并发起视频通话。只在执行流程时读取屏幕内容，不联网、不上传任何数据。</string>
+    <string name="widget_desc">点一下就给这个人打微信视频</string>
+    <string name="widget_hint">● 点一下 · 视频通话</string>
+</resources>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>见一面 · 点一下照片，就能给家人打视频电话</title>
+<meta name="description" content="见一面：给家人用的 Android 小工具。年轻人设置一次，老人只需点一下桌面上的照片，就能自动发起微信视频通话。不联网、不上传、无广告。">
+<meta property="og:title" content="见一面 · JianMian">
+<meta property="og:description" content="点一下照片，就能给家人打视频电话。">
+<meta property="og:image" content="assets/banner.png">
+<style>
+  :root{
+    --paper:#f7f5f1; --card:#fff; --ink:#24211e; --sub:#8a8f99;
+    --green:#2e9e6b; --green-soft:#e2f2ea; --line:#e6e8e5;
+    --coral:#f14c50; --amber:#d69e3e; --radius:18px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.75;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:980px;margin:0 auto;padding:0 24px}
+  a{color:var(--green);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  header{padding:64px 0 40px;text-align:center}
+  header .logo{width:132px;height:132px;border-radius:30px;display:block;margin:0 auto 22px}
+  header h1{font-size:46px;letter-spacing:.06em;margin:0 0 10px;font-weight:800}
+  header .tagline{font-size:19px;color:var(--sub);margin:0 0 24px}
+  .pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .pill{font-size:13px;font-weight:700;padding:7px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+  .pill.coral{color:var(--coral)} .pill.green{color:var(--green);background:var(--green-soft);border-color:transparent}
+  .pill.amber{color:var(--amber)}
+
+  .hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 26px;border-radius:12px;
+    font-weight:700;font-size:15px;border:1px solid transparent}
+  .btn.primary{background:var(--green);color:#fff}
+  .btn.primary:hover{background:#268a5c;text-decoration:none}
+  .btn.ghost{background:var(--card);border-color:var(--line);color:var(--ink)}
+  .btn.ghost:hover{text-decoration:none;border-color:var(--green)}
+
+  section{margin:0 0 72px}
+  h2{font-size:27px;margin:0 0 8px;letter-spacing:.02em}
+  h2 .num{color:var(--green);font-size:15px;vertical-align:middle;margin-right:10px;font-weight:700}
+  .lead{color:var(--sub);margin:0 0 26px;font-size:15px}
+
+  .flow{width:100%;border-radius:var(--radius);display:block;background:var(--card)}
+
+  .screens{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .screen{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;text-align:center}
+  .screen img{width:100%;border-radius:12px;display:block}
+  .screen p{margin:12px 0 0;font-size:13px;font-weight:700}
+  .screen span{display:block;font-size:12px;color:var(--sub);font-weight:400;margin-top:2px}
+
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .card .ic{width:34px;height:34px;border-radius:10px;background:var(--green-soft);color:var(--green);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;margin-bottom:14px}
+  .card h3{margin:0 0 8px;font-size:16px}
+  .card p{margin:0;color:var(--sub);font-size:14px}
+
+  .themes{width:100%;border-radius:var(--radius);display:block;background:var(--card);border:1px solid var(--line)}
+  .note{background:#fdf6ec;border-left:4px solid var(--amber);padding:16px 20px;border-radius:0 12px 12px 0;
+    font-size:14px;margin-top:22px}
+  .note strong{color:#a8761f}
+  .ai-note{background:var(--green-soft);border:1px solid #cfe8db;border-radius:14px;
+    padding:16px 22px;font-size:14px;text-align:center;margin:0 0 56px;color:#256b4d}
+  .ai-note strong{color:var(--green)}
+
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--radius);overflow:hidden;font-size:14px}
+  th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:#faf9f6;font-weight:700}
+  tr:last-child td{border-bottom:none}
+  code{background:#f2f1ed;padding:2px 7px;border-radius:6px;font-size:13px}
+
+  footer{border-top:1px solid var(--line);padding:32px 0 56px;color:var(--sub);font-size:13px;text-align:center}
+  footer a{color:var(--sub)}
+  @media(max-width:760px){
+    header{padding:44px 0 30px} header h1{font-size:34px}
+    .screens{grid-template-columns:repeat(2,1fr)} .cards{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <img class="logo" src="assets/icon.png" alt="见一面图标">
+  <h1>见一面</h1>
+  <p class="tagline">点一下照片，就能给家人打视频电话</p>
+  <div class="pills">
+    <span class="pill coral">非官方</span>
+    <span class="pill green">不联网</span>
+    <span class="pill amber">家庭自用</span>
+  </div>
+  <div class="hero-actions">
+    <a class="btn primary" id="dl" href="https://github.com">下载 v1.0 APK</a>
+    <a class="btn ghost" id="repo" href="https://github.com">查看源码</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="ai-note">
+    <strong>AI 生成声明</strong> · 本项目的全部代码、界面、图标、文档与网页均由 AI 完成，人只负责提出需求与做决定。代码按原样开放，欢迎审阅、复用与改进。
+  </div>
+
+  <section>
+    <h2><span class="num">01</span>怎么用</h2>
+    <p class="lead">年轻人先设置一次，之后老人只需要点桌面上的那张照片。</p>
+    <img class="flow" src="assets/flow.png" alt="三步流程：点桌面照片 → 自动找到人 → 视频接通">
+  </section>
+
+  <section>
+    <h2><span class="num">02</span>界面一览</h2>
+    <p class="lead">引导页、应用页、设置页与桌面小组件。</p>
+    <div class="screens">
+      <div class="screen"><img src="assets/screens/onboard.png" alt="引导页"><p>引导页</p><span>先看演示，也能跳过</span></div>
+      <div class="screen"><img src="assets/screens/list.png" alt="应用页"><p>应用页</p><span>一人一张大图卡</span></div>
+      <div class="screen"><img src="assets/screens/settings.png" alt="设置页"><p>设置页</p><span>分组清晰、图标统一</span></div>
+      <div class="screen"><img src="assets/screens/widget.png" alt="桌面小组件"><p>桌面组件</p><span>点一下就拨</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span>它是什么</h2>
+    <p class="lead">一个不联网、不上传、无广告的本地小工具。</p>
+    <div class="cards">
+      <div class="card"><div class="ic">✓</div><h3>示教录制</h3><p>你手动演示一遍怎么点到视频通话，应用记下坐标，之后按同样位置回放。</p></div>
+      <div class="card"><div class="ic">◉</div><h3>完全离线</h3><p>没有 INTERNET 权限，照片、名字、示教脚本只存在本机，不含任何统计或广告 SDK。</p></div>
+      <div class="card"><div class="ic">＋</div><h3>桌面直达</h3><p>小组件不经 Activity，点一下直接启动拨号；接通后免提与音量自动调好。</p></div>
+    </div>
+    <div class="note"><strong>已知限制：</strong>坐标回放天生脆弱——换手机、改分辨率或字体、微信大版本更新后都要重新示教。这是原理决定的，不是 bug。</div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span>四套图标主题</h2>
+    <p class="lead">两版结构 × 两版配色，都随源码提供；当前默认是「纸底 · 纯净版」。</p>
+    <img class="themes" src="assets/themes.png" alt="四套图标主题对比">
+  </section>
+
+  <section>
+    <h2><span class="num">05</span>基本信息</h2>
+    <table>
+      <tr><th>版本</th><td>1.0（versionCode 1）</td></tr>
+      <tr><th>系统要求</th><td>Android 8.0 及以上</td></tr>
+      <tr><th>技术栈</th><td>Java + Android SDK，无 Gradle、无第三方依赖</td></tr>
+      <tr><th>开源协议</th><td>Unlicense（公有领域，无需署名）</td></tr>
+      <tr><th>隐私</th><td><a href="PRIVACY.md">隐私政策</a> · 不联网、不收集、不上传</td></tr>
+      <tr><th>文档</th><td><a href="PERMISSIONS.md">权限说明</a> · <a href="HOW-IT-WORKS.md">实现原理</a> · <a href="CHANGELOG.md">更新记录</a></td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span>免责声明</h2>
+    <p class="lead" style="margin:0">本项目为<strong>非官方</strong>项目，与腾讯公司无关，「微信」为腾讯的商标。微信未开放发起视频通话的 API，本应用通过无障碍服务模拟用户点击，可能违反微信用户协议并触发账号风控，风险由使用者自行承担。仅供家庭自用与 Android 自动化技术学习，请勿用于骚扰、监控或任何未经对方同意的场景。</p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">见一面 v1.0 · Unlicense · <a id="foot" href="https://github.com">GitHub</a> · 不联网、不上传</div>
+</footer>
+
+<script>
+// 从 GitHub Pages 地址自动推断仓库地址：https://<user>.github.io/<repo>/ → https://github.com/<user>/<repo>
+(function(){
+  var h = location.hostname, parts = h.split('.');
+  if (parts.length < 3 || parts[1] !== 'github' || parts[2] !== 'io') return; // 本地预览时保持默认
+  var user = parts[0];
+  var seg = location.pathname.split('/').filter(Boolean);
+  var repo = seg.length ? seg[0] : 'jianmian';
+  var base = 'https://github.com/' + user + '/' + repo;
+  document.getElementById('repo').href = base;
+  document.getElementById('foot').href = base;
+  document.getElementById('foot').textContent = user + '/' + repo;
+  document.getElementById('dl').href = base + '/releases/tag/v1.0';
+})();
+</script>
+
+</body>
+</html>

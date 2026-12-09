@@ -1,0 +1,22 @@
+# 构建产物与本地签名
+build/
+dist/
+*.apk
+*.idsig
+*.jks
+*.keystore
+
+# IDE
+.idea/
+*.iml
+.gradle/
+local.properties
+.vscode/
+
+# 系统 / 临时
+.DS_Store
+Thumbs.db
+*.log
+
+# 本地历史素材（旧图标、旧签名备份），不进公开仓库
+backup-icons/
