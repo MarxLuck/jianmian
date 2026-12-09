@@ -11,11 +11,15 @@
 
 > GitHub 连接器（GitHub App）无权创建个人仓库（`403 Resource not accessible by integration`），所以仓库是在网页手动创建后，用本地 `git push` 推送的——这也是推荐方式，因为连接器的文件接口只接受文本，会损坏 PNG。
 
-## 待办（需在网页完成）
+## 已完成 ✅
 
-1. **Releases → Create a new release**：选 tag `v1.0`，上传 `dist/JianMian_v1.0.apk` 作为附件
-2. **Settings → Pages**：Source 选 `Deploy from a branch`，Branch 选 `main` / `docs` → Save
-3. 仓库 **About** 处的描述与 topics（见下方建议值）
+- **Release v1.0**：`见一面 v1.0 · 首个正式版`，附件 `JianMian_v1.0.apk`（181847 字节）
+  https://github.com/MarxLuck/jianmian/releases/tag/v1.0
+- **GitHub Pages**：`main` / `docs` 已发布，展示页与贴图均可访问
+  https://MarxLuck.github.io/jianmian/
+- **仓库 About**：中文描述已填写
+
+无需再做任何操作。
 
 ## 备选：一键脚本推送
 
