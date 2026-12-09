@@ -2,45 +2,51 @@
 
 ## 当前状态
 
-本地仓库已就绪，**推送这一步尚未执行**——本次会话里 GitHub 连接器授权被跳过，环境也没有 `gh` CLI。代码已全部提交，工作区干净：
+本地仓库已完全就绪，**推送尚未执行**。原因：GitHub 连接器虽然已授权连上，但 `create_repository` 两次返回 `403 Resource not accessible by integration`——这是 GitHub App 的权限边界（App 无权创建个人仓库），不是授权失效，重新授权也解决不了。
+
+本地仓库：
 
 ```
-baf6d19 docs: 网页链接改为从 Pages 地址自动推断
-4425346 见一面 v1.0: 全新界面、引导页、浮动标签、四套图标主题与网页展示页
-57e76a3 init: WeChat one-tap video v3.18 source
+429e315 见一面 v1.0: 首个开源发布（AI 生成，Unlicense 公有领域）
 ```
 
-- 分支：`main`，无 remote
-- 已确认 `keystore.jks`、`dist/*.apk`、`backup-icons/` 都被 `.gitignore` 排除，不会进公开仓库
+- 分支 `main`，无 remote，工作区干净
+- 历史已重建为单个干净提交：不含明文签名密码、不含个人作者名
+- 提交作者：`JianMian Contributors <noreply@users.noreply.github.com>`
+- 许可：**Unlicense**（公有领域，无需署名）
+- `keystore.jks`、`dist/*.apk`、`backup-icons/` 均被 `.gitignore` 排除
 
-## 方式 A：让 WorkBuddy 推送（推荐）
+## 只差一步：你手动建一个空仓库
 
-在对话左下角「＋」→ 连接器里把 **GitHub** 授权连上，然后说一句「推送到 GitHub」即可。连上后我可以创建仓库、推送、打 tag、建 Release 并把 APK 作为附件上传。
+在 GitHub 网页右上角 → **New repository**：
 
-## 方式 B：命令行手动推送
+| 项 | 值 |
+| --- | --- |
+| Repository name | `jianmian` |
+| Visibility | Public |
+| Initialize | **全部不要勾**（README / .gitignore / License 都别选） |
 
-先在 GitHub 网页新建一个**空仓库**（不要勾 README / License / .gitignore），建议名 `jianmian`，然后：
+建好后告诉我一声，我用已连接的 GitHub 连接器把文件推上去（含 `docs/assets` 的贴图、图标主题等全部资源）。
+
+## 备选：命令行推送
+
+如果你更想自己推，建好空仓库后执行：
 
 ```powershell
 cd wechat-one-tap-video
-
-git remote add origin https://github.com/<你的用户名>/jianmian.git
+git remote add origin https://github.com/MarxLuck/jianmian.git
 git push -u origin main
-
-# 打 tag 并建 Release（APK 作为附件手动上传 dist\JianMian_v1.0.apk）
 git tag v1.0
 git push origin v1.0
 ```
 
-Release 正文模板见 `docs/GITHUB-RELEASE.md`，签名指纹也已写在里面。
+Git Credential Manager 会弹出登录。Release 正文模板见 `docs/GITHUB-RELEASE.md`；APK 请作为 Release 附件手动上传 `dist/JianMian_v1.0.apk`，不要提交进仓库。
 
 ## 开启项目展示页
 
 仓库 → Settings → Pages → Source 选 `Deploy from a branch` → Branch 选 `main`、目录选 `/docs` → Save。
 
-发布后访问 `https://<用户名>.github.io/jianmian/`。展示页 `docs/index.html` 会自动从该地址推断出仓库链接和 v1.0 Release 下载地址，无需手工改 URL。
-
-> 这个 Pages 地址同时可以用来托管 `docs/PRIVACY.md`（应用商店要求隐私政策公开 URL），建议把隐私政策内容也做成一个页面放在 `docs/` 下。
+发布后访问 `https://MarxLuck.github.io/jianmian/`。展示页 `docs/index.html` 会自动从该地址推断仓库链接和 v1.0 Release 下载地址。这个 Pages 地址也可用于托管隐私政策，正好填应用商店要求的公开 URL。
 
 ## 仓库建议设置
 
@@ -48,11 +54,24 @@ Release 正文模板见 `docs/GITHUB-RELEASE.md`，签名指纹也已写在里�
 | --- | --- |
 | 描述 | 非官方 · 坐标回放 · 仅供家庭自用：点一下桌面照片，自动给家人打微信视频 |
 | Topics | `android` `accessibility-service` `wechat` `appwidget` `no-gradle` `java` `family` `ui-automation` |
-| License | Unlicense（公有领域，已有 `LICENSE`） |
+| License | Unlicense（已有 `LICENSE`，无署名） |
 | Social preview | 上传 `docs/assets/banner.png` |
+
+## 上传前安全检查（已完成）
+
+- [x] 明文签名密码：原写在 `build.ps1` 与 `docs/RELEASE.md`，已改为环境变量 `JIANMIAN_STOREPASS` / `-StorePass` 传入，仓库内无密码
+- [x] git 历史：重建为单提交，旧历史里的密码与 `marx` 作者名已彻底移除
+- [x] 许可署名：MIT → Unlicense，无 `Copyright (c) ... marx`
+- [x] 联系方式占位：隐私政策与上架材料中的邮箱/姓名占位改为「GitHub Issues 联系」或「上架前填写」
+- [x] 图片元数据：全部 PNG 无文本元数据（不会夹带路径或作者）
+- [x] 密钥与产物：`*.jks`、`*.keystore`、`*.apk`、`dist/`、`backup-icons/` 均被忽略
+- [x] 本地绝对路径 / 用户名：全库扫描无命中
+- [x] 构建验证：改用环境变量密码后重新编译通过，签名指纹不变（`08528dd3…`）
+
+**仍需注意**：包名是 `com.marx.wxcall`，含 `marx` 字样。若你不希望公开这个标识，需要在上架前改包名——但改包名等于换一个新应用身份（已装用户要卸载重装、商店条目要重建），所以我没有擅自改。
 
 ## 提醒
 
 - **不要把 `keystore.jks` 传上去**：一旦公开，任何人都能签发同名应用，且丢了就无法给商店应用发更新。
 - APK 走 Release 附件，不要提交进仓库。
-- 许可为 Unlicense（公有领域），LICENSE 无署名；提交作者也已中性化，不含个人标识。
+- 本项目全部由 AI 完成，README 与展示页均已标注。
