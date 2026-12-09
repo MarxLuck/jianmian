@@ -28,19 +28,19 @@
 
 建好后告诉我一声，我用已连接的 GitHub 连接器把文件推上去（含 `docs/assets` 的贴图、图标主题等全部资源）。
 
-## 备选：命令行推送
+## 备选：一键脚本推送
 
-如果你更想自己推，建好空仓库后执行：
+建好空仓库后，在项目根目录执行：
 
 ```powershell
-cd wechat-one-tap-video
-git remote add origin https://github.com/MarxLuck/jianmian.git
-git push -u origin main
-git tag v1.0
-git push origin v1.0
+.\push.ps1
 ```
 
-Git Credential Manager 会弹出登录。Release 正文模板见 `docs/GITHUB-RELEASE.md`；APK 请作为 Release 附件手动上传 `dist/JianMian_v1.0.apk`，不要提交进仓库。
+脚本会校验仓库是否存在、配置 remote、推送 `main`、打 `v1.0` tag。首次会由 Git Credential Manager 弹出 GitHub 登录，完成一次即可。走的是本地 git，**二进制 PNG 和 git 历史都完整**——连接器的文件接口只接受文本，直接推图片会损坏，所以不用它推图片。
+
+Release 正文模板见 `docs/GITHUB-RELEASE.md`；APK 请作为 Release 附件手动上传 `dist/JianMian_v1.0.apk`，不要提交进仓库。
+
+> 包名 `com.marx.wxcall` 保留：`marx` 与 GitHub 账号名一致，不构成额外信息泄露。
 
 ## 开启项目展示页
 
