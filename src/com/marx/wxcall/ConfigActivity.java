@@ -839,14 +839,7 @@ public class ConfigActivity extends Activity {
         root.addView(guideStep("第一步  允许应用获取权限",
                 "不开的话，无障碍开关是灰的、点不动", true, new View.OnClickListener() {
             @Override public void onClick(View v) {
-                Prefs.setFlag(ConfigActivity.this, KEY_RESTRICT, true);
-                setStepTip("在打开的「权限管理」页：点右上角「⋮」→ 允许应用获取权限。开完会自动往本页拉；没拉回来就按一次返回键。");
-                String fb = MiuiPerm.openAppPermissionEditor(ConfigActivity.this);
-                showGuideOrToast(fb, "在「权限管理」页点右上角「⋮」", "允许应用获取权限",
-                        new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                Uri.parse("package:" + getPackageName())));
-                returnLater(12000);
-                refreshStatus();
+                askThenGoRestrict();
             }
         }));
 
@@ -856,8 +849,7 @@ public class ConfigActivity extends Activity {
         root.addView(guideStep("第二步  打开无障碍服务",
                 "安卓要求手动开，躲不掉", false, new View.OnClickListener() {
             @Override public void onClick(View v) {
-                setStepTip("打开「见一面」的无障碍开关。开完会自动跳回本页；没跳就按一次返回键。");
-                openAccessibility();
+                askThenGoAccessibility();
             }
         }));
 
@@ -868,16 +860,9 @@ public class ConfigActivity extends Activity {
 
         tvPin = text("② 桌面快捷方式", 14, C_AMBER, true);
         permRow(root, LIcon.APPS, tvPin,
-                "只有「用图标」才需要", new View.OnClickListener() {
+                "点一下就弹系统确认框，不用进设置页", new View.OnClickListener() {
             @Override public void onClick(View v) {
-                Prefs.setFlag(ConfigActivity.this, KEY_PIN_TOUCHED, true);
-                setStepTip("在打开的权限页：点「其他权限」→「桌面快捷方式」→ 始终允许。开完会自动往本页拉。");
-                String fb = MiuiPerm.openShortcutPermission(ConfigActivity.this);
-                showGuideOrToast(fb, "在权限页找到「桌面快捷方式」", "桌面快捷方式 · 始终允许",
-                        new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                Uri.parse("package:" + getPackageName())));
-                returnLater(12000);
-                refreshStatus();
+                askThenPinShortcut();
             }
         });
 
@@ -912,8 +897,20 @@ public class ConfigActivity extends Activity {
         tvOverlayGuide.setBackground(strokeBg(C_LINE, C_CARD, 14));
         tvOverlayGuide.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
-                GuideOverlay.openPermissionSettings(ConfigActivity.this);
-                toast("把「显示在其他应用上层」打开，回来后跳设置页就会有引导卡片");
+                if (GuideOverlay.canDraw(ConfigActivity.this)) {
+                    toast("已经开启了，跳到系统设置页时会自动显示引导卡片");
+                    return;
+                }
+                PermSheet.show(ConfigActivity.this,
+                        "设置页跟随提示",
+                        "开启后，跳到系统设置页时底部会跟一张引导卡片，写清该点哪个开关。"
+                                + "这一项完全可选：不开启也能正常用，只是提示会一闪而过。",
+                        "显示在其他应用上层", "去开启", false,
+                        new PermSheet.Action() {
+                            @Override public void run() {
+                                GuideOverlay.openPermissionSettings(ConfigActivity.this);
+                            }
+                        });
             }
         });
         LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(
@@ -1030,6 +1027,117 @@ public class ConfigActivity extends Activity {
     /** 有悬浮窗权限就显示贴底引导卡片，没有就退回原来的长 Toast */
     private void showGuideOrToast(String fallback, String title, String row, Intent reJump) {
         if (!GuideOverlay.show(this, title, row, SAFE_NOTE, reJump)) toastLong(fallback);
+    }
+
+    // ============ 授权弹窗：能系统弹窗的直接给，必须跳设置页的先讲清用途 ============
+
+    /** ① 小米「受限设置」：没有运行时权限 API，只能跳页，但先把原因讲清楚 */
+    private void askThenGoRestrict() {
+        PermSheet.show(this,
+                "允许应用获取权限",
+                "小米的保护开关。不开的话，下一项「无障碍」是灰的、点不动。"
+                        + "它只影响本应用能否启用无障碍，不读取任何个人数据。",
+                "允许应用获取权限", "去开启", false,
+                new PermSheet.Action() {
+                    @Override public void run() { goRestrict(); }
+                });
+    }
+
+    private void goRestrict() {
+        Prefs.setFlag(ConfigActivity.this, KEY_RESTRICT, true);
+        setStepTip("在打开的「权限管理」页：点右上角「⋮」→ 允许应用获取权限。开完会自动往本页拉；没拉回来就按一次返回键。");
+        String fb = MiuiPerm.openAppPermissionEditor(ConfigActivity.this);
+        showGuideOrToast(fb, "在「权限管理」页点右上角「⋮」", "允许应用获取权限",
+                new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + getPackageName())));
+        returnLater(12000);
+        refreshStatus();
+    }
+
+    /** ③ 无障碍：系统强制手动开，弹窗说明用途后一次点击直达 */
+    private void askThenGoAccessibility() {
+        PermSheet.show(this,
+                "打开无障碍服务",
+                "只用于代替你手动点屏幕，把示教时记下的点击重放一遍，好自动发起视频通话。"
+                        + "不读聊天内容、不采集或上传屏幕信息。",
+                "见一面 · 无障碍服务", "去开启", false,
+                new PermSheet.Action() {
+                    @Override public void run() {
+                        setStepTip("打开「见一面」的无障碍开关。开完会自动跳回本页；没跳就按一次返回键。");
+                        openAccessibility();
+                    }
+                });
+    }
+
+    /**
+     * ② 桌面快捷方式：这一项本来就能用系统弹窗一步完成，
+     * 不再让用户进设置页翻「其他权限 → 桌面快捷方式 → 始终允许」。
+     * requestPinShortcut 会直接弹系统确认框，点「添加」即可。
+     */
+    private void askThenPinShortcut() {
+        final String name = pickShortcutTarget();
+        if (name == null) {
+            toast("先在「添加」页存好一个联系人和照片，再来放桌面图标");
+            return;
+        }
+        PermSheet.show(this,
+                "把「" + name + "」放到桌面",
+                "系统会直接弹一个确认框，点「添加」就完成，不用进设置页找开关。",
+                name, "放到桌面", true,
+                new PermSheet.Action() {
+                    @Override public void run() { doPinShortcut(name); }
+                });
+    }
+
+    /** 选一个已有头像的联系人，优先用最近操作过的那个 */
+    private String pickShortcutTarget() {
+        String last = Prefs.getStr(this, "last_target");
+        Prefs.Entry e = last.length() > 0 ? Prefs.get(this, last) : null;
+        if (e != null && e.photo != null && e.photo.length() > 0) return e.target;
+        List<Prefs.Entry> all = Prefs.all(this);
+        for (Prefs.Entry x : all) {
+            if (x.photo != null && x.photo.length() > 0) return x.target;
+        }
+        return null;
+    }
+
+    private void doPinShortcut(String name) {
+        Prefs.setFlag(this, KEY_PIN_TOUCHED, true);
+        Prefs.Entry e = Prefs.get(this, name);
+        if (e == null || e.photo == null || e.photo.length() == 0) {
+            toast("这个联系人还没存照片，先去「添加」页选一张");
+            return;
+        }
+        if (!ShortcutHelper.pinSupported(this)) {
+            toast("这台桌面不支持自动放图标，用桌面小组件代替就行");
+            return;
+        }
+        int r = ShortcutHelper.create(this, e, name);
+        if (r == ShortcutHelper.PINNED) {
+            Prefs.setFlag(this, KEY_PIN, true);
+            toast("桌面上已经有「" + name + "」了");
+        } else if (r == ShortcutHelper.REQUESTING) {
+            toast("系统确认框已弹出，点「添加」即可");
+        } else {
+            // 极少数 ROM 会拒绝，给一个兜底入口，不再默认跳设置页
+            setStepTip("系统没弹确认框。可点「仍然去设置页」手动允许「桌面快捷方式」。");
+            new AlertDialog.Builder(this)
+                    .setTitle("这台机器没弹出确认框")
+                    .setMessage("多数手机点「放到桌面」会直接弹系统确认框。少数 ROM 需要先在设置里允许一次。\n\n要现在去设置页吗？")
+                    .setPositiveButton("仍然去设置页", new DialogInterface.OnClickListener() {
+                        @Override public void onClick(DialogInterface d, int w) {
+                            String fb = MiuiPerm.openShortcutPermission(ConfigActivity.this);
+                            showGuideOrToast(fb, "在权限页找到「桌面快捷方式」", "桌面快捷方式 · 始终允许",
+                                    new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                            Uri.parse("package:" + getPackageName())));
+                            returnLater(12000);
+                        }
+                    })
+                    .setNegativeButton("不用了，我用小组件", null)
+                    .show();
+            return;
+        }
+        refreshStatus();
     }
 
     /** 权限项：左图标 + 状态文字，右侧「去设置」按钮；无卡片 */
@@ -2049,7 +2157,17 @@ public class ConfigActivity extends Activity {
             return;
         }
         if (r == ShortcutHelper.FAIL) {
-            toast("没加上：去权限页把「桌面快捷方式」允许后再点一次");
+            // 少数 ROM 不弹确认框，才给一次去设置页的兜底；正常路径完全不用跳页
+            new AlertDialog.Builder(this)
+                    .setTitle("这台机器没弹出确认框")
+                    .setMessage("多数手机点「放到桌面」会直接弹系统确认框，点「添加」就行。\n\n你这台没弹出来，要现在去设置页允许一次吗？")
+                    .setPositiveButton("仍然去设置页", new DialogInterface.OnClickListener() {
+                        @Override public void onClick(DialogInterface d, int w) {
+                            MiuiPerm.openShortcutPermission(ConfigActivity.this);
+                        }
+                    })
+                    .setNegativeButton("不用了，我用小组件", null)
+                    .show();
             return;
         }
         final String fname = name;
@@ -2061,7 +2179,7 @@ public class ConfigActivity extends Activity {
                     Prefs.setFlag(ConfigActivity.this, KEY_PIN, true);
                     toast("「" + fname + "」已经放到桌面了");
                 } else {
-                    toast("系统没放上去：确认「桌面快捷方式」已允许，再点一次");
+                    toast("没放上去：用桌面小组件也能一键拨号");
                 }
                 refreshDetailState();
             }
