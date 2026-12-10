@@ -46,7 +46,7 @@
 
   .flow{width:100%;border-radius:var(--radius);display:block;background:var(--card)}
 
-  .screens{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .screens{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
   .screen{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;text-align:center}
   .screen img{width:100%;border-radius:12px;display:block}
   .screen p{margin:12px 0 0;font-size:13px;font-weight:700}
@@ -112,11 +112,13 @@
 
   <section>
     <h2><span class="num">02</span>界面一览</h2>
-    <p class="lead">引导页、应用页、设置页与桌面小组件。</p>
+    <p class="lead">引导页、应用页、权限页、六品牌图文教程、设置页与桌面小组件。</p>
     <div class="screens">
       <div class="screen"><img src="assets/screens/onboard.png" alt="引导页"><p>引导页</p><span>先看演示，也能跳过</span></div>
       <div class="screen"><img src="assets/screens/list.png" alt="应用页"><p>应用页</p><span>一人一张大图卡</span></div>
-      <div class="screen"><img src="assets/screens/settings.png" alt="设置页"><p>设置页</p><span>分组清晰、图标统一</span></div>
+      <div class="screen"><img src="assets/screens/perm.png" alt="权限页"><p>权限页</p><span>做完一项亮一项</span></div>
+      <div class="screen"><img src="assets/screens/help.png" alt="品牌教程"><p>品牌教程</p><span>底部固定品牌标识</span></div>
+      <div class="screen"><img src="assets/screens/settings.png" alt="设置页"><p>设置页</p><span>含无障碍掉线记录</span></div>
       <div class="screen"><img src="assets/screens/widget.png" alt="桌面小组件"><p>桌面组件</p><span>点一下就拨</span></div>
     </div>
   </section>
@@ -128,6 +130,9 @@
       <div class="card"><div class="ic">✓</div><h3>示教录制</h3><p>你手动演示一遍怎么点到视频通话，应用记下坐标，之后按同样位置回放。</p></div>
       <div class="card"><div class="ic">◉</div><h3>完全离线</h3><p>没有 INTERNET 权限，照片、名字、示教脚本只存在本机，不含任何统计或广告 SDK。</p></div>
       <div class="card"><div class="ic">＋</div><h3>桌面直达</h3><p>小组件不经 Activity，点一下直接启动拨号；接通后免提与音量自动调好。</p></div>
+      <div class="card"><div class="ic">☰</div><h3>按牌子抄权限</h3><p>小米、vivo、荣耀/华为、OPPO、三星、其他各一页图文教程，只写「去哪、点哪个」，底部还固定着这家的标识。</p></div>
+      <div class="card"><div class="ic">◔</div><h3>掉线诊断</h3><p>无障碍被系统作废、覆盖安装后失效这类事，连接与断开都记在本机，设置页能翻到是哪一步掉的。</p></div>
+      <div class="card"><div class="ic">♪</div><h3>尽力取消静音</h3><p>通话页会尝试点微信自己的静音键，只在按钮明确写着静音含义时才点，读不到就跳过——不保证一定生效。</p></div>
     </div>
     <div class="note"><strong>已知限制：</strong>坐标回放天生脆弱——换手机、改分辨率或字体、微信大版本更新后都要重新示教。这是原理决定的，不是 bug。</div>
   </section>
@@ -142,6 +147,7 @@
     <h2><span class="num">05</span>基本信息</h2>
     <table>
       <tr><th>版本</th><td>1.1（versionCode 2）</td></tr>
+      <tr><th>下载</th><td><a href="https://github.com/MarxLuck/jianmian/releases/latest">JianMian_v1.1.apk</a> · 约 354 KB · 签名证书不变，可覆盖安装</td></tr>
       <tr><th>系统要求</th><td>Android 8.0 及以上</td></tr>
       <tr><th>技术栈</th><td>Java + Android SDK，无 Gradle、无第三方依赖</td></tr>
       <tr><th>开源协议</th><td>Unlicense（公有领域，无需署名）</td></tr>

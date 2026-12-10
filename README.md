@@ -5,6 +5,7 @@
 <div align="center">
 
 [![version](https://img.shields.io/badge/version-1.1-2e9e6b.svg)](docs/CHANGELOG.md)
+[![download](https://img.shields.io/badge/download-v1.1%20APK-2e9e6b.svg)](https://github.com/MarxLuck/jianmian/releases/latest)
 [![platform](https://img.shields.io/badge/Android-8.0%2B-24211e.svg)](AndroidManifest.xml)
 [![license](https://img.shields.io/badge/license-Unlicense%20(public%20domain)-8a8f99.svg)](LICENSE)
 [![no network](https://img.shields.io/badge/INTERNET-none-f14c50.svg)](docs/PRIVACY.md)
@@ -20,15 +21,25 @@
 
 > 微信没有开放「发起视频通话」的 API，这个项目走的是 **示教录制 + 坐标回放**：你自己在微信里手动演示一次「怎么从桌面点到视频通话页」，脚本记下每一步点在哪，之后由无障碍服务把同样的点击注入系统。**换手机、换分辨率、微信大版本更新后要重录一次。**
 
+## 下载
+
+- 最新版 **v1.1**（versionCode 2，约 354 KB）→ [Releases 页面](https://github.com/MarxLuck/jianmian/releases/latest)
+- 直接下载：[`JianMian_v1.1.apk`](https://github.com/MarxLuck/jianmian/releases/download/v1.1/JianMian_v1.1.apk)
+- 系统要求 **Android 8.0+**；签名证书 SHA-256 `08528dd3…46a65a`，同一把钥匙签的，覆盖安装不会丢配置。
+
 <div align="center">
   <img src="docs/assets/flow.png" alt="三步流程" width="82%">
 </div>
 
-**界面一览**（引导页 / 应用页 / 设置页 / 桌面组件）：
+**界面一览**（引导页 / 应用页 / 权限页 / 品牌教程 / 设置页 / 桌面组件）：
 
-| 引导页 | 应用页 | 设置页 | 桌面组件 |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/assets/screens/onboard.png" width="180"> | <img src="docs/assets/screens/list.png" width="180"> | <img src="docs/assets/screens/settings.png" width="180"> | <img src="docs/assets/screens/widget.png" width="180"> |
+| 引导页 | 应用页 | 权限页 |
+| :---: | :---: | :---: |
+| <img src="docs/assets/screens/onboard.png" width="200"> | <img src="docs/assets/screens/list.png" width="200"> | <img src="docs/assets/screens/perm.png" width="200"> |
+
+| 品牌教程（底部固定品牌标识） | 设置页 | 桌面组件 |
+| :---: | :---: | :---: |
+| <img src="docs/assets/screens/help.png" width="200"> | <img src="docs/assets/screens/settings.png" width="200"> | <img src="docs/assets/screens/widget.png" width="200"> |
 
 <details>
 <summary><b>四套图标主题</b>（点开看）</summary>
@@ -89,13 +100,16 @@ PendingIntent → AutoService（无障碍服务，不用 Activity，所以不需
 
 ## 功能
 
-- **一个人一张卡**：应用页是竖排大图卡（照片 + 名字 + 已录步数 + 「拨一下」），点卡片进详情页单独配置
+- **一个人一张卡**：应用页是竖排大图卡（照片 + 名字 + 已录步数 + 「拨一下」），点卡片拨号，长按进详情单独配置
+- **权限引导**：首次进入先过大引导页；每一项先弹说明卡讲清用途，再一键跳到系统页。开了「显示在其他应用上层」后，系统设置页底部还会跟一张贴底引导卡，指名点哪个开关（没授权就降级成长提示）
+- **图文教程 · 六品牌**：小米/澎湃、vivo/iQOO、荣耀/华为、OPPO/一加、三星、其他各一页，只写「去哪、点哪个」；页面底部固定该品牌的官方标识，翻到哪页看哪家
 - **桌面小组件**：2×2 起，点击直接拨号（不经 Activity）；一个组件绑定一个人，放多张就是多个亲人
 - **示教录制**：录制时悬浮窗缩成左上角小框（☰ 拖动 / ↺ 撤销 / 组 / 结束），点「结束」立即保存并可接着录下一个人
 - **回放**：三档速度（稳 / 标准 / 快），首步等待 2.6s、其余 0.95s，可按倍数缩放
-- **免提**：反射关闭麦克风静音 + 音量拉满（微信界面里自己的「静音」按钮属微信内部状态，系统层管不到）
+- **免提与音量**：反射关闭麦克风静音、媒体与通话音量拉满；到了通话页会**尝试**点微信自己的静音键（只在按钮明确标注静音含义时才点，读不到就跳过）
 - **自动清栈**：拨号前 `CLEAR_TASK` 重启微信首页，避免停在某个聊天里跑偏（通话中会跳过）
-- **界面**：底部四页签（应用 / 添加 / 设置 / 帮助），左右滑动切页，最左页继续右滑退出应用；图标全部是自绘线性图标 `LIcon`，无第三方依赖
+- **掉线诊断**：无障碍的连接 / 断开 / 覆盖安装事件写进本机记录，设置页「无障碍掉线记录」可查；无障碍开关状态改为按 `ComponentName` 精确比对，不再被同名服务骗过
+- **界面**：底部四页签（应用 / 添加 / 设置 / 帮助），左右滑动切页，最左页继续右滑退出应用；色值、圆角、间距、字号、动效时长统一收敛在 `Ui.java` 一处，图标全部是自绘线性图标 `LIcon`，无第三方依赖
 
 ## 目录结构
 
@@ -103,22 +117,29 @@ PendingIntent → AutoService（无障碍服务，不用 Activity，所以不需
 ├─ AndroidManifest.xml
 ├─ build.ps1                     # 不依赖 Gradle 的一键构建
 ├─ src/com/marx/wxcall/
-│   ├─ ConfigActivity.java       # 全部界面：四页签、人卡列表、详情、设置、帮助
-│   ├─ AutoService.java          # 无障碍服务：示教录制、手势注入、坐标回放、免提、清栈
+│   ├─ ConfigActivity.java       # 全部界面：四页签、人卡列表、详情、权限引导、设置
+│   ├─ AutoService.java          # 无障碍服务：示教录制、手势注入、坐标回放、免提、清栈、掉线诊断
 │   ├─ CallActivity.java         # 透明跳板（供外部 Intent 直接拨号）
 │   ├─ WxWidgetProvider.java     # 桌面小组件，按 widgetId 绑定人
 │   ├─ ShortcutHelper.java       # 桌面快捷方式（备选入口）
+│   ├─ HelpActivity.java         # 六品牌图文教程，底部固定品牌标识
+│   ├─ GuideOverlay.java         # 系统设置页的贴底引导浮层（可选悬浮窗）
+│   ├─ PermSheet.java            # 权限用途说明卡
+│   ├─ Ui.java                   # 唯一设计 token：色值 / 圆角 / 间距 / 字号 / 动效
 │   ├─ LIcon.java                # 自绘线性图标
 │   ├─ ImgUtil.java              # 头像居中裁方 + 圆角
 │   ├─ Prefs.java                # SharedPreferences 封装（名单 / 脚本 / 开关）
-│   ├─ MiuiPerm.java             # 小米澎湃权限页跳转
-│   ├─ HelpActivity.java         # 「怎么开权限」帮助页
+│   ├─ MiuiPerm.java             # 各家 ROM 的权限页跳转
 │   └─ PinReceiver.java          # 快捷方式创建回调
-├─ res/                          # 布局、字符串、无障碍与小组件配置
+├─ res/                          # 布局、字符串、品牌 logo、无障碍与小组件配置
 └─ docs/
    ├─ HOW-IT-WORKS.md            # 手势注入、回声保护、脚本格式细节
    ├─ PERMISSIONS.md             # 各品牌开权限路径 + Android 13+ 受限设置通用解法
-   └─ CHANGELOG.md
+   ├─ PRIVACY.md                 # 隐私政策（不联网）
+   ├─ STORE-LISTING.md           # 商店上架文案
+   ├─ CHANGELOG.md               # 更新记录
+   ├─ assets/screens/            # README 与展示页用的界面示意图
+   └─ index.html                 # 项目展示页（GitHub Pages）
 ```
 
 ## 构建
@@ -135,7 +156,7 @@ $env:ANDROID_SDK_ROOT = "$env:LOCALAPPDATA\Android\Sdk"   # 需含 build-tools;3
 
 参数：`-BuildTools "35.0.0"`、`-Sdk "D:\Android\Sdk"`、`-Keystore "D:\keys\my.jks" -StorePass "…"`。
 版本号只改 `AndroidManifest.xml`，脚本自动读取。
-首次构建会在项目根目录生成一个**仅本地使用**的签名（`keystore.jks`，已被 `.gitignore` 排除），正式分发请换自己的密钥。
+脚本**不会**自己生成临时签名：仓库里没有 `keystore.jks`（已被 `.gitignore` 排除），第一次构建请把自己的密钥放到项目根目录，或传 `-Keystore`；签名密码走环境变量 `JIANMIAN_STOREPASS` 或 `-StorePass`，不写进仓库。
 
 > 只有 PowerShell 脚本，没有 `gradlew`。想在 macOS/Linux 构建，按 `build.ps1` 里的 7 步用 `aapt2 / javac / d8 / zipalign / apksigner` 走一遍即可。
 
@@ -143,9 +164,9 @@ $env:ANDROID_SDK_ROOT = "$env:LOCALAPPDATA\Android\Sdk"   # 需含 build-tools;3
 
 1. 安装 APK，打开应用，先过「权限」页。点每一项会先弹一张说明卡讲清用途，再点「去开启」：
    - **解除受限设置**（Android 13+ 侧载 APK 的通用限制，各家叫法不同：澎湃叫「允许应用获取权限」，其他品牌叫「允许受限制的设置」）。不打开的话无障碍开关是灰的
-   - **无障碍**：设置 → 更多设置 → 无障碍 → 已下载的应用 → 见一面 → 打开
+   - **无障碍**：入口名字各家不一样，点「打开图文教程」挑你这台手机的牌子，照着抄一遍（每页还标了常见坑）
    - **桌面快捷方式**：不用进设置页，点一下直接弹系统确认框 → 点「添加」即可
-   - 省电策略等按需
+   - 可选：开「显示在其他应用上层」，之后跳系统页时底部会跟一张引导卡，省得找；省电策略等按需
 2. 「应用」页 → 点「＋ 添加联系人」→ 选一张照片、填**微信备注名**（必须和微信里显示的名字完全一致）。
 3. 点「开始示教」：应用会先清掉微信后台、回到微信首页，然后你在微信里正常操作——搜索联系人 → 点头像 → 点「视频通话」→ 等通话页出现。**每点一下记一步**，最后点悬浮框的「结束」。
 4. 回到应用，点「拨一下」试跑；没问题就到详情页「放到桌面」放一个小组件。
@@ -155,7 +176,7 @@ $env:ANDROID_SDK_ROOT = "$env:LOCALAPPDATA\Android\Sdk"   # 需含 build-tools;3
 
 - **坐标回放天生脆弱**：换分辨率、改字体大小、微信改版、系统深色模式导致布局位移，都可能要重录。同一台手机上很稳，跨机型基本要重录。
 - **覆盖安装后无障碍常被系统作废**（显示「此服务出现故障 / 无法运行」）：关总开关 → 退出重进 → 重开；不行就应用信息里强制停止，再不行卸载重装（数据会丢）。
-- **微信里的「静音」按钮**是微信自身状态，系统反射改不了；如果对方听不到，需要在微信通话页手动点一次。
+- **微信里的「静音」按钮**是微信自身状态，系统反射改不了。v1.1 加了一步「尝试点静音键」，但只在按钮明确写着静音含义时才点，读不到就跳过——如果真的没声音，仍需在通话页手动点一次。
 - 部分机型首次注入会被系统拦（未开启「USB 调试（安全设置）」之类），表现为点了没反应，日志里能看到失败原因。
 - **UI 自动化可能违反微信用户协议**，账号风险自负。
 
