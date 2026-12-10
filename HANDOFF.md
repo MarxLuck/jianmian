@@ -126,9 +126,7 @@ M  src/com/marx/wxcall/PinReceiver.java
 ?? src/com/marx/wxcall/Ui.java
 ```
 
-**当前遗留**（只剩发布这一步）：
-1. ~~本地 `22b5fa4` 与上述改动都要推送~~ —— 2026-12-10 已推送。
-2. GitHub Release 的 APK 附件需**用户手动**上传：新建 `v1.1` Release 并附 `dist/JianMian_v1.1.apk`（tag `v1.1` 已推送）。网页首页的下载按钮已指向 `releases/tag/v1.1`，Release 没建之前点进去是 404。
+**当前遗留**：无。2026-12-10 已提交、推送 `main`、打 tag `v1.1`、建 Release 并上传 `JianMian_v1.1.apk`（362,565 字节，SHA-256 `3BA5D8A5…B756FF`，证书 `08528dd3…46a65a`）。
 
 ---
 
@@ -173,7 +171,7 @@ M  src/com/marx/wxcall/PinReceiver.java
 1. ✅ 用户校验教程与 APK 通过（"测试过了 没问题"）。
 2. ✅ 新版本号 1.1 → `versionCode=2 / versionName=1.1`。
 3. ✅ 一次性提交全部改动（含 `Ui.java`、6 张 logo PNG、HANDOFF.md）+ 推送 `main`（SSL 用 schannel，凭据走 wincred）+ tag `v1.1`。
-4. ⏳ 剩下**用户手动**操作：在 GitHub 建 `v1.1` Release，标题「见一面 v1.1 · 授权流程与界面统一」，附件传 `dist/JianMian_v1.1.apk`。
+4. ✅ Release 已建：`v1.1`，标题「见一面 v1.1 · 授权流程与界面统一」，附件 `JianMian_v1.1.apk`（上传后回读校验 SHA-256 与本地一致）。
 
 ---
 
