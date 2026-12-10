@@ -13,7 +13,6 @@ import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -40,7 +39,6 @@ public final class GuideOverlay {
     private static final int SUB = 0xFF6B6560;
     private static final int LINE = 0xFFE8EAE8;
     private static final int GREEN = 0xFF2E9E6B;
-    private static final int GREEN_SOFT = 0xFFE6F4EC;
 
     private GuideOverlay() {}
 
