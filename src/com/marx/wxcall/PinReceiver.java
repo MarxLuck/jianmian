@@ -18,7 +18,7 @@ public class PinReceiver extends BroadcastReceiver {
             @Override
             public void run() {
                 Toast.makeText(app,
-                        "「" + (target == null ? "" : target) + "」已经放到桌面了 ✓ 回桌面就能看到",
+                        "「" + (target == null ? "" : target) + "」已经放到桌面了，回桌面就能看到",
                         Toast.LENGTH_LONG).show();
             }
         });

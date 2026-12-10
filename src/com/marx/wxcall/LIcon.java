@@ -33,7 +33,7 @@ public class LIcon extends View {
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
     private int type = APPS;
-    private int color = 0xFF17181A;
+    private int color = Ui.ICON_DEFAULT;
     private boolean filled = false;
 
     public LIcon(Context c) {

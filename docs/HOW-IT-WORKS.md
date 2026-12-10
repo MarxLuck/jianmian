@@ -65,7 +65,7 @@ setLayerTouchable(false)          // 把全屏层改成 FLAG_NOT_TOUCHABLE，不
 
 ## 7. 桌面小组件
 
-`WxWidgetProvider` 里每个组件按 `widgetId` 映射到一个人（`Prefs` 的 `widget_map` = `id|名字;`）。点击走 `PendingIntent.getBroadcast` 直接进 `AutoService.startFlow`，不经 Activity，所以**不需要「后台弹出界面」权限**，这是绕开澎湃私有权限的关键。
+`WxWidgetProvider` 里每个组件按 `widgetId` 映射到一个人（`Prefs` 的 `widget_map` = `id|名字;`）。点击走 `PendingIntent.getBroadcast` 直接进 `AutoService.startFlow`，不经 Activity，所以**不需要「后台弹出界面」权限**，这是绕开国产 ROM 私有权限的关键。
 
 `PendingIntent` 用 `setData("wxcall://widget/<id>")` 加 `requestCode 2000+id` 区分，否则同 action 的多个组件会共用同一个 Intent。
 

@@ -6,6 +6,8 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.Intent;
 import android.graphics.Path;
 import android.graphics.Rect;
@@ -50,6 +52,7 @@ public class AutoService extends AccessibilityService {
     private static final int S_SPEAKER = 8;
     private static final int S_DONE = 9;
     private static final int S_REPLAY = 10;
+    private static final int S_UNMUTE = 11;   // 通话页：安全尝试点掉「静音」
 
     public static volatile AutoService instance;
     public static volatile String lastPkg = "";
@@ -88,6 +91,8 @@ public class AutoService extends AccessibilityService {
     private int playIdx = 0;
     private int playPt = 0;
     private boolean dumped = false;
+    private long unmuteAt = 0L;
+    private boolean unmuteDone = false;
     private String target = "";
     private boolean wantSpeaker = false;
 
@@ -97,6 +102,39 @@ public class AutoService extends AccessibilityService {
         String t = new SimpleDateFormat("HH:mm:ss", Locale.CHINA).format(new Date()) + "  " + s;
         LOGS.addLast(t);
         while (LOGS.size() > 400) LOGS.removeFirst();
+    }
+
+    /**
+     * 把连接/断开事件写进 SharedPreferences，进程被杀也不丢。
+     * 用于排查「无障碍莫名其妙掉了」：能看到掉的时间点，以及是不是刚覆盖安装过。
+     */
+    public static synchronized void record(Context c, String what) {
+        try {
+            SharedPreferences sp = c.getSharedPreferences("acc_diag", Context.MODE_PRIVATE);
+            String old = sp.getString("events", "");
+            String ts = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.CHINA).format(new Date());
+            String line = ts + "  " + what;
+            String all = old.length() == 0 ? line : old + "\n" + line;
+            // 只留最近 30 条
+            String[] arr = all.split("\n");
+            if (arr.length > 30) {
+                StringBuilder sb = new StringBuilder();
+                for (int i = arr.length - 30; i < arr.length; i++) {
+                    if (sb.length() > 0) sb.append("\n");
+                    sb.append(arr[i]);
+                }
+                all = sb.toString();
+            }
+            sp.edit().putString("events", all).apply();
+        } catch (Throwable ignored) {}
+    }
+
+    public static String diagText(Context c) {
+        try {
+            SharedPreferences sp = c.getSharedPreferences("acc_diag", Context.MODE_PRIVATE);
+            String s = sp.getString("events", "");
+            return s.length() == 0 ? "（还没有连接记录）" : s;
+        } catch (Throwable t) { return "读取失败"; }
     }
 
     public static synchronized String logText() {
@@ -126,8 +164,21 @@ public class AutoService extends AccessibilityService {
     protected void onServiceConnected() {
         super.onServiceConnected();
         instance = this;
-        log("无障碍服务已连接 ✓");
+        log("无障碍服务已连接");
+        record(this, "已连接");
         // 用户刚在系统设置里把无障碍打开：直接把配置页拉回来，省得一层层按返回
+        try {
+            PackageManager pm = getPackageManager();
+            long updateAt = pm.getPackageInfo(getPackageName(), 0).lastUpdateTime;
+            long prev = getSharedPreferences("acc_diag", Context.MODE_PRIVATE)
+                    .getLong("last_update", 0L);
+            if (prev != 0L && prev != updateAt) {
+                record(this, "检测到覆盖安装 → 系统通常会把无障碍开关作废，需重开一次");
+            }
+            getSharedPreferences("acc_diag", Context.MODE_PRIVATE)
+                    .edit().putLong("last_update", updateAt).apply();
+        } catch (Throwable ignored) {}
+
         try {
             if (Prefs.flag(this, "waiting_acc")) {
                 Prefs.setFlag(this, "waiting_acc", false);
@@ -146,6 +197,7 @@ public class AutoService extends AccessibilityService {
         instance = null;
         running = false;
         log("无障碍服务被系统断开");
+        record(this, "断开（系统回收/关闭开关/覆盖安装）");
         super.onDestroy();
     }
 
@@ -179,6 +231,8 @@ public class AutoService extends AccessibilityService {
         probed = false;
         lastProbe = "";
         dumped = false;
+        unmuteDone = false;
+        unmuteAt = 0L;
         stepAt = System.currentTimeMillis();
 
         // 有示教脚本就一直照脚本点，不再依赖读微信的界面（这台机读不到）
@@ -395,7 +449,7 @@ public class AutoService extends AccessibilityService {
         if (combining) s = "组合中：接下来的点算同一步\n" + s;
         teachTip.setText(s);
         if (teachCombine != null) {
-            teachCombine.setText(combining ? "组✓" : "组");
+            teachCombine.setText(combining ? "组 · 已开" : "组");
             teachCombine.setBackgroundColor(combining ? 0xCC2E7D32 : 0x4448A0FF);
         }
     }
@@ -886,14 +940,14 @@ public class AutoService extends AccessibilityService {
             case S_DIALOG: {
                 if (findText(root, true, "挂断") != null || findDesc(root, "挂断") != null) {
                     log("已经进入通话界面");
-                    setStep(wantSpeaker ? S_SPEAKER : S_DONE, 700);
+                    setStep(wantSpeaker ? S_SPEAKER : S_UNMUTE, 700);
                     return;
                 }
                 AccessibilityNodeInfo v = findText(root, true, "视频通话");
                 if (v != null && click(v)) {
                     log("确认发起视频通话");
                     maxVolume();
-                    setStep(wantSpeaker ? S_SPEAKER : S_DONE, 2300);
+                    setStep(wantSpeaker ? S_SPEAKER : S_UNMUTE, 2300);
                     return;
                 }
                 if (now - stepAt > 10000) abort("没出现视频/语音选择框");
@@ -905,12 +959,33 @@ public class AutoService extends AccessibilityService {
                 if (sp == null) sp = findDesc(root, "免提", "扬声器");
                 if (sp != null && click(sp)) {
                     log("已点免提");
-                    setStep(S_DONE, 0);
+                    setStep(S_UNMUTE, 300);
                     return;
                 }
                 if (now - stepAt > 15000) {
                     log("没找到免提按钮（不影响通话，跳过）");
-                    setStep(S_DONE, 0);
+                    setStep(S_UNMUTE, 0);
+                }
+                break;
+            }
+
+            case S_UNMUTE: {
+                if (unmuteDone) { finishFlow("完成"); return; }
+                if (unmuteAt == 0L) unmuteAt = now;
+                if (!pkg.equals(WX)) {
+                    if (now - unmuteAt > 6000) { log("静音检查：前台不是微信，跳过"); finishFlow("完成"); }
+                    return;
+                }
+                AccessibilityNodeInfo mute = findMuteButton(root);
+                if (mute != null && click(mute)) {
+                    log("静音按钮已点掉（原本是静音状态）");
+                    unmuteDone = true;
+                    finishFlow("完成");
+                    return;
+                }
+                if (now - unmuteAt > 7000) {
+                    log("静音检查：没找到「处于静音」的按钮，视为本来就没静音，跳过");
+                    finishFlow("完成");
                 }
                 break;
             }
@@ -936,7 +1011,7 @@ public class AutoService extends AccessibilityService {
                     return;
                 }
                 if (playIdx >= playSteps.size()) {
-                    finishFlow("回放完成，已发起视频通话");
+                    // 最后一步点完后已在下方安排延时切到 S_UNMUTE，这里只等待，不重复切
                     return;
                 }
                 List<int[]> group = playSteps.get(playIdx);
@@ -969,10 +1044,15 @@ public class AutoService extends AccessibilityService {
                     }
                 }
                 if (playIdx >= playSteps.size()) {
+                    // 回放最后一步之后交给 S_UNMUTE：先在通话页找静音键，再结束
                     handler.postDelayed(new Runnable() {
                         @Override
                         public void run() {
-                            if (running) finishFlow("回放完成，已发起视频通话");
+                            if (running) {
+                                unmuteAt = 0L;
+                                step = S_UNMUTE;
+                                stepAt = System.currentTimeMillis();
+                            }
                         }
                     }, (long) (1800 * f));
                 }
@@ -992,6 +1072,7 @@ public class AutoService extends AccessibilityService {
             case S_DIALOG: return "确认视频通话";
             case S_SPEAKER: return "开免提";
             case S_REPLAY: return "回放示教 " + playIdx + "/" + playSteps.size();
+            case S_UNMUTE: return "通话页取消静音";
             default: return "结束";
         }
     }
@@ -1049,6 +1130,58 @@ public class AutoService extends AccessibilityService {
             if (contains ? s.contains(k) : s.equals(k)) return true;
         }
         return false;
+    }
+
+    /**
+     * 在微信通话页找「当前处于静音状态」的麦克风按钮。
+     *
+     * 安全原则（很重要）：
+     *  - 只在描述/文本明确含「已静音 / 静音中 / 打开麦克风 / 取消静音」时才动手，
+     *    绝不因为看到「静音」两个字就点——那样会把本来没静音的通话点成静音。
+     *  - 含「挂断 / 结束 / 拒绝 / 摄像头 / 关闭视频 / 扬声器 / 免提」的节点一律排除。
+     *  - 读不到节点信息就返回 null，由调用方超时跳过，绝不盲点。
+     */
+    private AccessibilityNodeInfo findMuteButton(AccessibilityNodeInfo root) {
+        if (root == null) return null;
+        ArrayDeque<AccessibilityNodeInfo> q = new ArrayDeque<AccessibilityNodeInfo>();
+        q.add(root);
+        int guard = 0;
+        while (!q.isEmpty() && guard++ < 4000) {
+            AccessibilityNodeInfo n = q.poll();
+            if (n == null) continue;
+            try {
+                CharSequence cd = n.getContentDescription();
+                CharSequence tx = n.getText();
+                String desc = cd == null ? "" : cd.toString();
+                String txt = tx == null ? "" : tx.toString();
+                String all = desc + " " + txt;
+                if (all.length() > 0) {
+                    boolean danger = all.contains("挂断") || all.contains("结束通话")
+                            || all.contains("拒绝") || all.contains("摄像头")
+                            || all.contains("关闭视频") || all.contains("扬声器")
+                            || all.contains("免提") || all.contains("切换");
+                    // 只认「已经静音」的语义；checked/selected 也作为辅助判断
+                    boolean saysMuted = all.contains("已静音") || all.contains("静音中")
+                            || all.contains("打开麦克风") || all.contains("取消静音")
+                            || all.contains("解除静音") || all.contains("unmute");
+                    boolean looksMute = all.contains("麦克风") || all.contains("静音")
+                            || all.toLowerCase().contains("mute");
+                    boolean checkedMuted = false;
+                    try { checkedMuted = looksMute && (n.isChecked() || n.isSelected()); }
+                    catch (Throwable ignored) {}
+                    if (!danger && looksMute && (saysMuted || checkedMuted)) {
+                        return n;
+                    }
+                }
+                int cnt = n.getChildCount();
+                for (int i = 0; i < cnt; i++) {
+                    AccessibilityNodeInfo c = n.getChild(i);
+                    if (c != null) q.add(c);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        return null;
     }
 
     private AccessibilityNodeInfo findText(AccessibilityNodeInfo root, boolean contains, String... keys) {
@@ -1191,7 +1324,7 @@ public class AutoService extends AccessibilityService {
             } catch (Throwable ignored) {
             }
             r.append(done ? "已调用取消静音" : "系统不给调（反射被拒）");
-            r.append(muted ? "；但麦克风仍是静音状态" : "；麦克风当前未静音 ✓");
+            r.append(muted ? "；但麦克风仍是静音状态" : "；麦克风当前未静音");
         } catch (Throwable t) {
             r.append("失败：").append(t);
         }
@@ -1202,7 +1335,9 @@ public class AutoService extends AccessibilityService {
     /** 配置页的音频自测按钮 */
     public String audioCheck() {
         maxVolume();
-        return forceUnmute() + "；音量已拉满";
+        return forceUnmute() + "；音量已拉满。"
+                + "\n微信通话页里的「静音」是微信自己的状态，系统层改不了；"
+                + "实际发起通话时会自动在通话页找静音按钮点掉（只在确认处于静音时才点）。";
     }
 
     /** 自检：这台机器上无障碍到底能读到多少东西（节点数/可见数/文本数/描述数/可点数+样例） */

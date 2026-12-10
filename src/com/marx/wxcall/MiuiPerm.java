@@ -66,8 +66,10 @@ public class MiuiPerm {
     }
 
     /**
-     * 直接跳到这个应用的「权限管理」页——澎湃/小米把侧载应用的敏感权限总开关放在那里：
-     * 权限管理页右上角「⋮」→ 允许应用获取权限。不点这个，无障碍开关会显示「由受限设置控制」且点不动。
+     * 直接跳到这个应用的「权限管理」页。
+     * 「受限设置」是 Android 13+ 对侧载 APK 的通用限制，不是小米独有；小米把解除入口
+     * 放在权限管理页右上角「⋮」，叫「允许应用获取权限」，其他品牌叫「允许受限制的设置」。
+     * 不解除的话，无障碍开关会显示「由受限设置控制」且点不动。
      */
     public static String openAppPermissionEditor(Activity a) {
         String[][] comps = {
@@ -129,16 +131,16 @@ public class MiuiPerm {
                     a.getPackageName() + "/" + AutoService.class.getName());
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             a.startActivity(i);
-            return "已尝试直达本应用的无障碍页；没直达就在「已下载的应用」里点「见一面」";
+            return "已尝试直达本应用的无障碍页；没直达就在无障碍列表里点「见一面」";
         } catch (Throwable ignored) {
         }
         try {
             Intent i = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             a.startActivity(i);
-            return "在「已下载的应用」里点「见一面」→ 打开";
+            return "在「无障碍」列表里点「见一面」→ 打开";
         } catch (Throwable t) {
-            return "打不开无障碍设置，手动走：设置→无障碍→已下载的应用";
+            return "打不开无障碍设置，手动走：设置里搜「无障碍」→ 见一面";
         }
     }
 

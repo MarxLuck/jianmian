@@ -22,8 +22,8 @@ public class FloatLabelEdit extends EditText {
     private float progress = 0f;              // 0=框内大字，1=框上方小字
     private android.animation.ValueAnimator anim;
 
-    private int colorIdle = 0xFF8A8F99;
-    private int colorFloat = 0xFF2E9E6B;
+    private int colorIdle = Ui.LABEL_IDLE;
+    private int colorFloat = Ui.PRIMARY;
 
     public FloatLabelEdit(Context c) {
         super(c);
@@ -40,7 +40,7 @@ public class FloatLabelEdit extends EditText {
         labelPaint.setTextAlign(Paint.Align.LEFT);
         labelPaint.setFakeBoldText(true);
         setHint("");                       // 用自绘标签代替系统 hint
-        setTextColor(0xFF1C1917);
+        setTextColor(Ui.TEXT);
         // 顶部留出标签浮上去的空间
         int p = (int) (getResources().getDisplayMetrics().density * 22);
         setPadding(getPaddingLeft(), p, getPaddingRight(),

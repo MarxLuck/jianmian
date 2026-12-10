@@ -28,13 +28,17 @@ import android.widget.TextView;
  */
 public final class PermSheet {
 
-    private static final int TEXT = 0xFF1C1917;
-    private static final int SUB = 0xFF6B6560;
-    private static final int LINE = 0xFFE8EAE8;
-    private static final int GREEN = 0xFF2E9E6B;
-    private static final int AMBER = 0xFFE39424;
-    private static final int BG = 0xFFF7F8F7;
-
+    // 与 ConfigActivity 统一的设计 token
+    // 色号与尺寸统一来自 Ui.java
+    private static final int TEXT = Ui.TEXT;
+    private static final int SUB = Ui.SUB;
+    private static final int LINE = Ui.LINE;
+    private static final int GREEN = Ui.PRIMARY;
+    private static final int CARD = Ui.CARD;
+    private static final int BG = Ui.BG;
+    private static final int R_CARD = Ui.R_CARD;
+    private static final int F_TITLE = Ui.F_TITLE, F_BODY = Ui.F_BODY,
+            F_SUB = Ui.F_SUB, F_BTN = Ui.F_BTN;
     private PermSheet() {}
 
     public interface Action { void run(); }
@@ -87,26 +91,26 @@ public final class PermSheet {
                               final Action onGo) {
         LinearLayout card = new LinearLayout(c);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(round(0xFFFFFFFF, dip(c, 22)));
+        card.setBackground(round(CARD, dip(c, R_CARD)));
         card.setPadding(dip(c, 20), dip(c, 20), dip(c, 20), dip(c, 18));
 
         // 顶部小把手，提示这是可以关掉的底部面板
         View handle = new View(c);
-        handle.setBackground(round(0xFFDDDFDD, dip(c, 3)));
+        handle.setBackground(round(Ui.SHEET_HANDLE, dip(c, 3)));
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(dip(c, 42), dip(c, 4));
         hlp.gravity = Gravity.CENTER_HORIZONTAL;
         hlp.bottomMargin = dip(c, 14);
         card.addView(handle, hlp);
 
         // 标题
-        TextView t = tv(c, title, 18, TEXT, true);
+        TextView t = tv(c, title, F_TITLE + 3, TEXT, true);
         t.setGravity(Gravity.CENTER);
         card.addView(t, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT));
 
         // 用途说明（对应参考图 1 弹窗上方那句话）
-        TextView u = tv(c, usage, 13, SUB, false);
+        TextView u = tv(c, usage, F_SUB, SUB, false);
         u.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -119,13 +123,13 @@ public final class PermSheet {
         LinearLayout row = new LinearLayout(c);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        GradientDrawable rs = round(0xFFF7F8F7, dip(c, 14));
+        GradientDrawable rs = round(BG, dip(c, R_CARD));
         rs.setStroke(1, LINE);
         row.setBackground(rs);
         row.setPadding(dip(c, 14), dip(c, 13), dip(c, 14), dip(c, 13));
 
         LinearLayout badge = new LinearLayout(c);
-        badge.setBackground(round(GREEN, dip(c, 10)));
+        badge.setBackground(round(GREEN, dip(c, 12)));
         badge.setGravity(Gravity.CENTER);
         badge.setLayoutParams(new LinearLayout.LayoutParams(dip(c, 32), dip(c, 32)));
         LIcon glyph = new LIcon(c);
@@ -134,14 +138,14 @@ public final class PermSheet {
         badge.addView(glyph);
         row.addView(badge);
 
-        TextView name = tv(c, rowLabel, 15, TEXT, true);
+        TextView name = tv(c, rowLabel, F_TITLE, TEXT, true);
         name.setPadding(dip(c, 12), 0, 0, 0);
         row.addView(name, new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
         // 橙色开关示意（未开启态）
         LinearLayout sw = new LinearLayout(c);
-        sw.setBackground(round(0xFFF0D9B0, dip(c, 13)));
+        sw.setBackground(round(GREEN, dip(c, 13)));
         sw.setLayoutParams(new LinearLayout.LayoutParams(dip(c, 46), dip(c, 27)));
         View knob = new View(c);
         knob.setBackground(round(Color.WHITE, dip(c, 11)));
@@ -159,7 +163,7 @@ public final class PermSheet {
         TextView hint = tv(c, runtime
                         ? "点下面的按钮，系统会直接弹确认框，点「添加」就行"
                         : "安卓要求在系统设置里手动开一次，点下面的按钮直接过去",
-                12, runtime ? GREEN : SUB, false);
+                F_SUB, runtime ? GREEN : SUB, false);
         LinearLayout.LayoutParams hlp2 = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -168,9 +172,9 @@ public final class PermSheet {
         card.addView(hint, hlp2);
 
         // 底部深色大按钮
-        TextView go = tv(c, btnText, 16, Color.WHITE, true);
+        TextView go = tv(c, btnText, F_BTN, Color.WHITE, true);
         go.setGravity(Gravity.CENTER);
-        go.setBackground(round(TEXT, dip(c, 16)));
+        go.setBackground(round(TEXT, dip(c, R_CARD)));
         go.setPadding(dip(c, 16), dip(c, 15), dip(c, 16), dip(c, 15));
         LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -187,7 +191,7 @@ public final class PermSheet {
         card.addView(go, glp);
 
         // 暂不
-        TextView skip = tv(c, "暂不", 13, SUB, false);
+        TextView skip = tv(c, "暂不", F_SUB, SUB, false);
         skip.setGravity(Gravity.CENTER);
         skip.setPadding(0, dip(c, 12), 0, dip(c, 2));
         skip.setOnClickListener(new View.OnClickListener() {

@@ -4,7 +4,7 @@
 
 <div align="center">
 
-[![version](https://img.shields.io/badge/version-1.0-2e9e6b.svg)](docs/CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-1.1-2e9e6b.svg)](docs/CHANGELOG.md)
 [![platform](https://img.shields.io/badge/Android-8.0%2B-24211e.svg)](AndroidManifest.xml)
 [![license](https://img.shields.io/badge/license-Unlicense%20(public%20domain)-8a8f99.svg)](LICENSE)
 [![no network](https://img.shields.io/badge/INTERNET-none-f14c50.svg)](docs/PRIVACY.md)
@@ -117,7 +117,7 @@ PendingIntent → AutoService（无障碍服务，不用 Activity，所以不需
 ├─ res/                          # 布局、字符串、无障碍与小组件配置
 └─ docs/
    ├─ HOW-IT-WORKS.md            # 手势注入、回声保护、脚本格式细节
-   ├─ PERMISSIONS.md             # 小米/vivo/荣耀/OPPO/三星 开权限路径
+   ├─ PERMISSIONS.md             # 各品牌开权限路径 + Android 13+ 受限设置通用解法
    └─ CHANGELOG.md
 ```
 
@@ -142,7 +142,7 @@ $env:ANDROID_SDK_ROOT = "$env:LOCALAPPDATA\Android\Sdk"   # 需含 build-tools;3
 ## 使用
 
 1. 安装 APK，打开应用，先过「权限」页。点每一项会先弹一张说明卡讲清用途，再点「去开启」：
-   - **允许应用获取权限**（澎湃 MIUI 私有项，不打开的话无障碍开关是灰的）
+   - **解除受限设置**（Android 13+ 侧载 APK 的通用限制，各家叫法不同：澎湃叫「允许应用获取权限」，其他品牌叫「允许受限制的设置」）。不打开的话无障碍开关是灰的
    - **无障碍**：设置 → 更多设置 → 无障碍 → 已下载的应用 → 见一面 → 打开
    - **桌面快捷方式**：不用进设置页，点一下直接弹系统确认框 → 点「添加」即可
    - 省电策略等按需

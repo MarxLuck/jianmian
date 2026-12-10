@@ -89,14 +89,21 @@ public class CallActivity extends Activity {
         }
     }
 
+    /** 与 ConfigActivity 同一套精确比对，避免两处判断不一致 */
     private boolean isAutoOn() {
         try {
             String s = Settings.Secure.getString(getContentResolver(),
                     Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-            if (s == null) return false;
-            String me = getPackageName() + "/" + AutoService.class.getName();
-            String me2 = getPackageName() + "/." + AutoService.class.getSimpleName();
-            return s.contains(me) || s.contains(me2);
+            if (s == null || s.length() == 0) return false;
+            android.content.ComponentName cn = new android.content.ComponentName(
+                    getPackageName(), AutoService.class.getName());
+            String full = cn.flattenToString(), shorty = cn.flattenToShortString();
+            for (String part : s.split(":")) {
+                String p = part.trim();
+                if (p.length() == 0) continue;
+                if (p.equals(full) || p.equals(shorty)) return true;
+            }
+            return false;
         } catch (Throwable t) {
             return false;
         }

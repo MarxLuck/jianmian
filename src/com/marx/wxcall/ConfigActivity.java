@@ -66,11 +66,15 @@ public class ConfigActivity extends Activity {
     private View[] tabLines = new View[4];   // 选中下划线，一眼看清在哪一页
 
     private TextView tvRestrict, tvPin, tvAcc, tvStepTip, tvOverlayGuide;
+    private View btnStepRestrict, btnStepAcc;
+    private LinearLayout phHint;
+    private LinearLayout cPhoto, cName, cTeach, cHome;
+    private TextView dTagPhoto, dTagName, dTagTeach, dTagHome;
 
     private LinearLayout llList;
     private String listSig = "";
 
-    private ImageView dBanner, dAvatar;
+    private ImageView dBanner;
     private TextView dTitle, dTeachState;
     private FloatLabelEdit etName;
     private CheckBox cbSpeaker;
@@ -127,7 +131,7 @@ public class ConfigActivity extends Activity {
         View in = demoFrames[index];
 
         float w = demoStage.getWidth() > 0 ? demoStage.getWidth() : dip(280);
-        out.animate().translationX(-dir * w * 0.25f).alpha(0f).setDuration(220)
+        out.animate().translationX(-dir * w * 0.25f).alpha(0f).setDuration(Ui.D_MID)
                 .withEndAction(new Runnable() {
                     @Override public void run() {
                         demoFrames[prev].setVisibility(View.GONE);
@@ -139,7 +143,7 @@ public class ConfigActivity extends Activity {
         in.setVisibility(View.VISIBLE);
         in.setAlpha(0f);
         in.setTranslationX(dir * w * 0.25f);
-        in.animate().translationX(0).alpha(1f).setDuration(260)
+        in.animate().translationX(0).alpha(1f).setDuration(Ui.D_MID)
                 .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
     }
 
@@ -273,16 +277,16 @@ public class ConfigActivity extends Activity {
         if (isFinishing()) return;
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dip(20), dip(18), dip(20), dip(14));
-        box.addView(text("录好了 ✓", 21, C_GREEN, true));
+        box.setPadding(dip(S_SEC), dip(S_LG), dip(S_SEC), dip(S_LG));
+        box.addView(text("录好了", F_PAGE, C_GREEN, true));
 
         String line = "给「" + who + "」录了 " + steps + " 步";
         if (pts > steps) line += "，一共点了 " + pts + " 下";
-        TextView m = text(line + "。", 14, C_SUB, false);
-        m.setPadding(0, dip(9), 0, 0);
+        TextView m = text(line + "。", F_BODY, C_SUB, false);
+        m.setPadding(0, dip(S_SM), 0, 0);
         box.addView(m);
-        TextView m2 = text("最后一步：把这个人放到桌面，以后点一下就能打。", 14, C_TEXT, false);
-        m2.setPadding(0, dip(8), 0, dip(16));
+        TextView m2 = text("最后一步：把这个人放到桌面，以后点一下就能打。", F_BODY, C_TEXT, false);
+        m2.setPadding(0, dip(S_SM), 0, dip(S_LG));
         box.addView(m2);
 
         final AlertDialog d = new AlertDialog.Builder(this).setView(box).setCancelable(true).create();
@@ -327,20 +331,31 @@ public class ConfigActivity extends Activity {
     // ==================== 配色与小工具 ====================
 
     // 白底 + 清晰绿主色，橙色只做小点缀；选中态靠下划线，颜色不靠猜
-    private static final int C_BG = 0xFFF7F8F7;          // 极浅灰白底
-    private static final int C_CARD = 0xFFFFFFFF;        // 卡片纯白
-    private static final int C_TEXT = 0xFF1C1917;        // 近黑正文
-    private static final int C_SUB = 0xFF6B6560;         // 次级文字
-    private static final int C_PRIMARY = 0xFF2E9E6B;     // 清晰绿（主按钮/选中/拨号）
-    private static final int C_PRIMARY_DEEP = 0xFF1F7A51; // 按下态
-    private static final int C_PRIMARY_SOFT = 0xFFE6F4EC; // 浅绿底（权限按钮）
-    private static final int C_GREEN = 0xFF2E9E6B;       // 已录状态同主色
-    private static final int C_GREEN_SOFT = 0xFFE6F4EC;
-    private static final int C_RED = 0xFFD13B32;
-    private static final int C_AMBER = 0xFFC77A16;       // 橙只留作「还没录」点缀
-    private static final int C_AMBER_SOFT = 0xFFFFF4DF;
-    private static final int C_LINE = 0xFFE8EAE8;        // 淡边框
-    private static final int C_PLACEHOLDER = 0xFFEDEEEC;  // 图片占位
+    // ============ 统一设计规范：色号与尺寸全部来自 Ui.java ============
+    // 这里只留别名，业务代码里不再出现第二份色值定义；色号一个都没改
+    private static final int C_BG = Ui.BG;
+    private static final int C_CARD = Ui.CARD;
+    private static final int C_TEXT = Ui.TEXT;
+    private static final int C_SUB = Ui.SUB;
+    private static final int C_PRIMARY = Ui.PRIMARY;
+    private static final int C_PRIMARY_DEEP = Ui.PRIMARY_DEEP;
+    private static final int C_PRIMARY_SOFT = Ui.PRIMARY_SOFT;
+    private static final int C_GREEN = Ui.DONE;
+    private static final int C_GREEN_SOFT = Ui.PRIMARY_SOFT;
+    private static final int C_RED = Ui.DANGER;
+    private static final int C_AMBER = Ui.TODO;
+    private static final int C_AMBER_SOFT = Ui.PRIMARY_SOFT;
+    private static final int C_LINE = Ui.LINE;
+    private static final int C_PLACEHOLDER = Ui.PLACEHOLDER;
+    private static final int C_TODO = Ui.TODO;
+    private static final int C_DONE = Ui.DONE;
+    private static final int R_CARD = Ui.R_CARD;
+    private static final int R_PILL = Ui.R_PILL;
+    private static final int S_XS = Ui.S_XS, S_SM = Ui.S_SM, S_MD = Ui.S_MD,
+            S_LG = Ui.S_LG, S_SEC = Ui.S_SEC;
+    private static final int F_TITLE = Ui.F_TITLE, F_BODY = Ui.F_BODY,
+            F_SUB = Ui.F_SUB, F_BTN = Ui.F_BTN, F_PILL = Ui.F_PILL;
+    private static final int F_PAGE = Ui.F_PAGE, F_DISPLAY = Ui.F_DISPLAY;
 
     private GradientDrawable roundBg(int color, int radiusDp) {
         GradientDrawable g = new GradientDrawable();
@@ -352,25 +367,25 @@ public class ConfigActivity extends Activity {
     private GradientDrawable strokeBg(int stroke, int fill, int radiusDp) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(fill);
-        g.setStroke(dip(1), stroke);
+        g.setStroke(dip(S_XS), stroke);
         g.setCornerRadius(dip(radiusDp));
         return g;
     }
 
-    /** 渐变主按钮：左上浅、右下深，按下去整体变深 */
+    /** 主按钮：绿色纯色实心，按下去整体变深（不再是渐变） */
     private GradientDrawable primaryBg(boolean pressed) {
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{pressed ? C_PRIMARY_DEEP : 0xFF4BB98A, C_PRIMARY});
-        g.setCornerRadius(dip(16));
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(pressed ? C_PRIMARY_DEEP : C_PRIMARY);
+        g.setCornerRadius(dip(R_CARD));
         return g;
     }
 
     /** 统一的按压回弹反馈 */
     private void pressFeedback(View v) {
-        v.animate().scaleX(0.96f).scaleY(0.96f).setDuration(70)
+        v.animate().scaleX(0.96f).scaleY(0.96f).setDuration(Ui.D_FAST)
                 .withEndAction(new Runnable() {
                     @Override public void run() {
-                        v.animate().scaleX(1f).scaleY(1f).setDuration(150).start();
+                        v.animate().scaleX(1f).scaleY(1f).setDuration(Ui.D_FAST).start();
                     }
                 }).start();
     }
@@ -378,9 +393,9 @@ public class ConfigActivity extends Activity {
     /** 淡入 + 轻微上移，内容像是轻轻浮上来 */
     private void fadeIn(View v, int delayMs) {
         v.setAlpha(0f);
-        v.setTranslationY(dip(12));
+        v.setTranslationY(dip(S_MD));
         v.animate().alpha(1f).translationY(0f).setStartDelay(delayMs)
-                .setDuration(280)
+                .setDuration(Ui.D_SLOW)
                 .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
     }
 
@@ -410,19 +425,19 @@ public class ConfigActivity extends Activity {
             v.setBackground(primaryBg(false));
             v.setElevation(dip(3));
         } else {
-            v.setBackground(strokeBg(C_LINE, C_CARD, 16));
+            v.setBackground(strokeBg(C_LINE, C_CARD, R_CARD));
         }
-        v.setPadding(dip(16), dip(14), dip(16), dip(14));
+        v.setPadding(dip(S_LG), dip(S_LG), dip(S_LG), dip(S_LG));
         v.setMinimumHeight(dip(54));
 
-        TextView t1 = text(title, 16, primary ? Color.WHITE : C_TEXT, true);
+        TextView t1 = text(title, F_BTN, primary ? Color.WHITE : C_TEXT, true);
         t1.setGravity(Gravity.CENTER);
         v.addView(t1);
 
         if (sub != null && sub.length() > 0) {
-            TextView t2 = text(sub, 11, primary ? 0xE6FFFFFF : C_SUB, false);
+            TextView t2 = text(sub, F_SUB, primary ? 0xE6FFFFFF : C_SUB, false);
             t2.setGravity(Gravity.CENTER);
-            t2.setPadding(0, dip(5), 0, 0);
+            t2.setPadding(0, dip(S_XS), 0, 0);
             v.addView(t2);
         }
         v.setOnTouchListener(new View.OnTouchListener() {
@@ -445,22 +460,63 @@ public class ConfigActivity extends Activity {
     private LinearLayout card(LinearLayout parent) {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
-        c.setBackground(strokeBg(C_LINE, C_CARD, 20));
+        c.setBackground(strokeBg(C_LINE, C_CARD, R_CARD));
         c.setElevation(dip(3));
-        c.setPadding(dip(16), dip(16), dip(16), dip(16));
+        c.setPadding(dip(S_LG), dip(S_LG), dip(S_LG), dip(S_LG));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = dip(12);
+        lp.bottomMargin = dip(S_MD);
         parent.addView(c, lp);
         return c;
     }
 
     private void cardTitle(LinearLayout c, String title, String hint) {
-        c.addView(text(title, 15, C_TEXT, true));
+        c.addView(text(title, F_TITLE, C_TEXT, true));
         if (hint != null && hint.length() > 0) {
-            TextView h = text(hint, 12, C_SUB, false);
-            h.setPadding(0, dip(5), 0, 0);
+            TextView h = text(hint, F_SUB, C_SUB, false);
+            h.setPadding(0, dip(S_XS), 0, 0);
             c.addView(h);
+        }
+    }
+
+    /**
+     * 带完成状态标签的卡片标题：标题行右侧一枚胶囊，未完成白底、已完成绿底。
+     * 返回标签引用，供 refreshDetailState() 刷新。
+     */
+    private TextView stateTag(LinearLayout c, int iconType, String title, String hint) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.addView(icon(iconType, Ui.ICON, C_PRIMARY));
+        TextView t = text(title, F_TITLE, C_TEXT, true);
+        t.setPadding(dip(S_SM), 0, 0, 0);
+        row.addView(t, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        final TextView tag = text("待完成", F_SUB - 1, C_SUB, false);
+        tag.setBackground(strokeBg(C_LINE, C_CARD, R_PILL));
+        tag.setPadding(dip(S_MD), dip(S_XS), dip(S_MD), dip(S_XS));
+        tag.setSingleLine(true);
+        row.addView(tag);
+        c.addView(row);
+        if (hint != null && hint.length() > 0) {
+            TextView h = text(hint, F_SUB, C_SUB, false);
+            h.setPadding(0, dip(S_SM), 0, 0);
+            c.addView(h);
+        }
+        return tag;
+    }
+
+    /** 卡片换肤：未完成白底浅边框，已完成浅绿底绿边框（不刺眼，保持整体统一） */
+    private void paintCard(LinearLayout c, TextView tag, boolean done) {
+        if (c != null) {
+            c.setBackground(strokeBg(done ? C_PRIMARY : C_LINE,
+                    done ? Ui.PRIMARY_TINT : C_CARD, R_CARD));
+        }
+        if (tag != null) {
+            tag.setText(done ? "已完成" : "待完成");
+            tag.setTextColor(done ? C_DONE : C_SUB);
+            tag.setBackground(done ? strokeBg(C_PRIMARY, C_PRIMARY_SOFT, R_PILL)
+                    : strokeBg(C_LINE, C_CARD, R_PILL));
         }
     }
 
@@ -469,25 +525,26 @@ public class ConfigActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.addView(icon(iconType, 19, C_PRIMARY));
-        TextView t = text(title, 15, C_TEXT, true);
-        t.setPadding(dip(9), 0, 0, 0);
+        row.addView(icon(iconType, Ui.ICON, C_PRIMARY));
+        TextView t = text(title, F_TITLE, C_TEXT, true);
+        t.setPadding(dip(S_SM), 0, 0, 0);
         row.addView(t);
         c.addView(row);
         if (hint != null && hint.length() > 0) {
-            TextView h = text(hint, 12, C_SUB, false);
-            h.setPadding(0, dip(5), 0, 0);
+            TextView h = text(hint, F_SUB, C_SUB, false);
+            h.setPadding(0, dip(S_XS), 0, 0);
             c.addView(h);
         }
     }
 
+    /** 胶囊按钮：统一白底 + 浅边框 + 全圆角 */
     private TextView pill(String s, int bg, int fg) {
         TextView t = new TextView(this);
         t.setText(s);
-        t.setTextSize(11);
+        t.setTextSize(F_PILL);
         t.setTextColor(fg);
-        t.setBackground(roundBg(bg, 12));
-        t.setPadding(dip(10), dip(5), dip(10), dip(5));
+        t.setBackground(strokeBg(C_LINE, bg, R_PILL));
+        t.setPadding(dip(S_MD), dip(S_SM), dip(S_MD), dip(S_SM));
         return t;
     }
 
@@ -495,7 +552,7 @@ public class ConfigActivity extends Activity {
         ScrollView sv = new ScrollView(this);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dip(16), dip(18), dip(16), dip(24));
+        root.setPadding(dip(S_LG), dip(S_LG), dip(S_LG), dip(S_LG));
         root.setBackgroundColor(C_BG);
         sv.addView(root);
         return sv;
@@ -512,10 +569,10 @@ public class ConfigActivity extends Activity {
 
         LinearLayout t = new LinearLayout(this);
         t.setOrientation(LinearLayout.VERTICAL);
-        t.addView(text(title, 24, C_TEXT, true));
+        t.addView(text(title, F_PAGE, C_TEXT, true));
         if (sub != null && sub.length() > 0) {
-            TextView s = text(sub, 12, C_SUB, false);
-            s.setPadding(0, dip(4), 0, 0);
+            TextView s = text(sub, F_SUB, C_SUB, false);
+            s.setPadding(0, dip(S_XS), 0, 0);
             t.addView(s);
         }
         row.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -528,15 +585,15 @@ public class ConfigActivity extends Activity {
         bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setBackgroundColor(C_CARD);
-        bar.setElevation(dip(8));
+        bar.setElevation(dip(S_SM));
         // 顶部两角与卡片圆角一致，避免底栏和面板割裂
         GradientDrawable barBg = new GradientDrawable();
         barBg.setColor(C_CARD);
         barBg.setCornerRadii(new float[]{
-                dip(20), dip(20), dip(20), dip(20), 0, 0, 0, 0});
+                dip(S_SEC), dip(S_SEC), dip(S_SEC), dip(S_SEC), 0, 0, 0, 0});
         bar.setBackground(barBg);
         // 两侧留白，不紧贴屏幕边缘
-        bar.setPadding(dip(12), dip(10), dip(12), dip(12));
+        bar.setPadding(dip(S_MD), dip(S_SM), dip(S_MD), dip(S_MD));
 
         String[] names = {"应用", "添加", "设置", "帮助"};
         int[] icons = {LIcon.APPS, LIcon.PLUS, LIcon.SLIDERS, LIcon.HELP};
@@ -547,22 +604,22 @@ public class ConfigActivity extends Activity {
             item.setOrientation(LinearLayout.VERTICAL);
             item.setGravity(Gravity.CENTER);
             // 每项上下留白，点击区域够大
-            item.setPadding(dip(2), dip(8), dip(2), dip(6));
+            item.setPadding(dip(S_XS), dip(S_SM), dip(S_XS), dip(S_SM));
             item.setMinimumHeight(dip(56));
 
             // 图标略小于文字，不抢焦点；图标与文字固定间距
-            tabIcons[i] = icon(icons[i], 19, C_SUB);
+            tabIcons[i] = icon(icons[i], Ui.ICON, C_SUB);
             item.addView(tabIcons[i]);
 
-            tabTexts[i] = text(names[i], 12, C_SUB, false);
+            tabTexts[i] = text(names[i], F_SUB, C_SUB, false);
             tabTexts[i].setGravity(Gravity.CENTER);
-            tabTexts[i].setPadding(0, dip(5), 0, 0);
+            tabTexts[i].setPadding(0, dip(S_XS), 0, 0);
             item.addView(tabTexts[i]);
 
             tabLines[i] = new View(this);
             tabLines[i].setBackground(roundBg(C_PRIMARY, 3));
-            LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(dip(22), dip(3));
-            llp.topMargin = dip(5);
+            LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(dip(24), dip(3));
+            llp.topMargin = dip(S_XS);
             item.addView(tabLines[i], llp);
 
             item.setOnClickListener(new View.OnClickListener() {
@@ -574,7 +631,7 @@ public class ConfigActivity extends Activity {
             // 「应用/添加」与「设置/帮助」分两组：组间留白更大
             LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            if (i == 2) ilp.leftMargin = dip(10);
+            if (i == 2) ilp.leftMargin = dip(S_SM);
             bar.addView(item, ilp);
         }
         return bar;
@@ -615,15 +672,9 @@ public class ConfigActivity extends Activity {
             tabTexts[i].setTypeface(on ? android.graphics.Typeface.DEFAULT_BOLD
                     : android.graphics.Typeface.DEFAULT);
             tabLines[i].setVisibility(on ? View.VISIBLE : View.INVISIBLE);
-            if (on) {
-                tabIcons[i].animate().scaleX(1.16f).scaleY(1.16f).setDuration(110)
-                        .withEndAction(new Runnable() {
-                            @Override public void run() {
-                                tabIcons[ii].animate().scaleX(1f).scaleY(1f)
-                                        .setDuration(140).start();
-                            }
-                        }).start();
-            }
+            // 选中只换颜色 + 下方指示线，不再放大回弹
+            tabIcons[i].setScaleX(1f);
+            tabIcons[i].setScaleY(1f);
         }
     }
 
@@ -645,7 +696,7 @@ public class ConfigActivity extends Activity {
                 : view == V_SET ? pSet : pHelp;
         if (shown != null) {
             shown.setAlpha(0f);
-            shown.animate().alpha(1f).setDuration(220)
+            shown.animate().alpha(1f).setDuration(Ui.D_MID)
                     .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
         }
     }
@@ -659,19 +710,19 @@ public class ConfigActivity extends Activity {
         f.setGravity(Gravity.CENTER);
         f.setBackgroundColor(Color.TRANSPARENT);
 
-        LIcon ic = icon(DEMO_ICONS[i], 52, C_PRIMARY);
-        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dip(52), dip(52));
+        LIcon ic = icon(DEMO_ICONS[i], Ui.ICON_LARGE, C_PRIMARY);
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dip(Ui.ICON_LARGE), dip(Ui.ICON_LARGE));
         ilp.gravity = Gravity.CENTER;
         f.addView(ic, ilp);
 
-        TextView t = text(DEMO_TITLES[i], 17, C_TEXT, true);
+        TextView t = text(DEMO_TITLES[i], F_BTN, C_TEXT, true);
         t.setGravity(Gravity.CENTER);
-        t.setPadding(0, dip(12), 0, 0);
+        t.setPadding(0, dip(S_MD), 0, 0);
         f.addView(t);
 
-        TextView s = text(DEMO_SUBS[i], 12, C_SUB, false);
+        TextView s = text(DEMO_SUBS[i], F_SUB, C_SUB, false);
         s.setGravity(Gravity.CENTER);
-        s.setPadding(0, dip(6), 0, 0);
+        s.setPadding(0, dip(S_SM), 0, 0);
         f.addView(s);
         return f;
     }
@@ -683,23 +734,23 @@ public class ConfigActivity extends Activity {
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(icon(LIcon.PLAY, 26, C_PRIMARY));
-        TextView ht = text("三步，打一个视频电话", 21, C_TEXT, true);
-        ht.setPadding(dip(11), 0, 0, 0);
+        head.addView(icon(LIcon.PLAY, Ui.ICON, C_PRIMARY));
+        TextView ht = text("三步，打一个视频电话", F_PAGE, C_TEXT, true);
+        ht.setPadding(dip(S_MD), 0, 0, 0);
         head.addView(ht);
         root.addView(head);
 
-        TextView intro = text("先花十秒看一下它怎么干活，再决定要不要授权。", 13, C_SUB, false);
-        intro.setPadding(0, dip(9), 0, dip(18));
+        TextView intro = text("先花十秒看一下它怎么干活，再决定要不要授权。", F_SUB, C_SUB, false);
+        intro.setPadding(0, dip(S_SM), 0, dip(S_LG));
         root.addView(intro);
 
         // ── 演示区：三张独立卡片叠放，可自动轮播、可左右滑、可点圆点切换 ──
         LinearLayout demo = new LinearLayout(this);
         demo.setOrientation(LinearLayout.VERTICAL);
         demo.setGravity(Gravity.CENTER);
-        demo.setBackground(strokeBg(C_LINE, C_CARD, 20));
+        demo.setBackground(strokeBg(C_LINE, C_CARD, R_CARD));
         demo.setElevation(dip(3));
-        demo.setPadding(dip(20), dip(26), dip(20), dip(22));
+        demo.setPadding(dip(S_SEC), dip(24), dip(S_SEC), dip(24));
         root.addView(demo, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -739,11 +790,11 @@ public class ConfigActivity extends Activity {
         LinearLayout dots = new LinearLayout(this);
         dots.setOrientation(LinearLayout.HORIZONTAL);
         dots.setGravity(Gravity.CENTER);
-        dots.setPadding(0, dip(14), 0, dip(2));
+        dots.setPadding(0, dip(S_LG), 0, dip(S_XS));
         for (int i = 0; i < 3; i++) {
             final int idx = i;
-            TextView dot = text("●", 14, i == 0 ? C_PRIMARY : C_LINE, false);
-            dot.setPadding(dip(8), dip(4), dip(8), dip(4));
+            TextView dot = text("·", F_BODY, i == 0 ? C_PRIMARY : C_LINE, false);
+            dot.setPadding(dip(S_SM), dip(S_XS), dip(S_SM), dip(S_XS));
             dot.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -761,8 +812,8 @@ public class ConfigActivity extends Activity {
         TextView steps = text("① 开两个权限（系统要求，只开一次）\n"
                 + "② 填家人的名字、放一张照片\n"
                 + "③ 教它点一遍，以后点照片就行", 13, C_TEXT, false);
-        steps.setLineSpacing(dip(6), 1f);
-        steps.setPadding(dip(6), dip(10), 0, 0);
+        steps.setLineSpacing(dip(S_SM), 1f);
+        steps.setPadding(dip(S_SM), dip(S_SM), 0, 0);
         root.addView(steps);
 
         root.addView(btn2("知道了，去开权限", "跟着走一遍，以后不用再管", true,
@@ -804,30 +855,29 @@ public class ConfigActivity extends Activity {
         ScrollView sv = page();
         LinearLayout root = rootOf(sv);
 
-        // 双色大标题：「开启」近黑 + 「见一面」灰
+        // 标题说清这一页要做什么（权限页，不是欢迎页）
         LinearLayout big = new LinearLayout(this);
         big.setOrientation(LinearLayout.HORIZONTAL);
         big.setGravity(Gravity.CENTER_VERTICAL);
-        big.addView(text("开启", 30, C_TEXT, true));
-        big.addView(text(" 见一面", 30, 0xFF9B9995, true));
+        big.addView(text("先开两项权限", F_PAGE, C_TEXT, true));
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        blp.topMargin = dip(12);
+        blp.topMargin = dip(S_MD);
         root.addView(big, blp);
 
         TextView intro = text(
                 "启用后，点一下桌面上的亲人照片，就能自动打开微信、找到这个人、发起视频通话。\n\n" +
                 "安卓要求手动开一次权限，之后不用再管。", 15, C_SUB, false);
-        intro.setPadding(0, dip(18), 0, 0);
+        intro.setPadding(0, dip(S_LG), 0, 0);
         root.addView(intro);
 
         View gap = new View(this);
-        root.addView(gap, new LinearLayout.LayoutParams(1, dip(34)));
+        root.addView(gap, new LinearLayout.LayoutParams(1, dip(32)));
 
-        TextView lead = text("在「已下载的应用」里找到「见一面」→ 打开开关", 14, C_TEXT, true);
+        TextView lead = text("在「无障碍」里找到「见一面」→ 打开开关", F_BODY, C_TEXT, true);
         LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        llp.bottomMargin = dip(12);
+        llp.bottomMargin = dip(S_MD);
         root.addView(lead, llp);
 
         // 模拟系统里的那一行：图标 + 名称 + 开关 + 点击示意
@@ -836,29 +886,31 @@ public class ConfigActivity extends Activity {
         root.addView(safetyLine(SAFE_NOTE));
 
         // 第一步 / 第二步：整宽大按钮（参考网易的深色实心 + 白底描边）
-        root.addView(guideStep("第一步  允许应用获取权限",
+        btnStepRestrict = guideStep("第一步  允许应用获取权限",
                 "不开的话，无障碍开关是灰的、点不动", true, new View.OnClickListener() {
             @Override public void onClick(View v) {
                 askThenGoRestrict();
             }
-        }));
+        });
+        root.addView(btnStepRestrict);
 
-        tvRestrict = text("① 允许应用获取权限 · 待设置", 12, C_RED, true);
+        tvRestrict = text("① 待设置", F_SUB, C_TODO, false);
         root.addView(tvRestrict, statusLp());
 
-        root.addView(guideStep("第二步  打开无障碍服务",
+        btnStepAcc = guideStep("第二步  打开无障碍服务",
                 "安卓要求手动开，躲不掉", false, new View.OnClickListener() {
             @Override public void onClick(View v) {
                 askThenGoAccessibility();
             }
-        }));
+        });
+        root.addView(btnStepAcc);
 
-        tvAcc = text("③ 无障碍服务 · 未开启", 12, C_RED, true);
+        tvAcc = text("③ 未开启", F_SUB, C_TODO, false);
         root.addView(tvAcc, statusLp());
 
         sectionTitle(root, LIcon.PLUS, "可选", "只用小组件的话可以跳过");
 
-        tvPin = text("② 桌面快捷方式", 14, C_AMBER, true);
+        tvPin = text("② 桌面快捷方式", F_TITLE, C_TEXT, true);
         permRow(root, LIcon.APPS, tvPin,
                 "点一下就弹系统确认框，不用进设置页", new View.OnClickListener() {
             @Override public void onClick(View v) {
@@ -866,13 +918,13 @@ public class ConfigActivity extends Activity {
             }
         });
 
-        tvStepTip = text("点哪一项，这里就显示那一步该怎么点，字会一直留着。", 13, C_AMBER, false);
-        tvStepTip.setPadding(dip(14), dip(12), dip(14), dip(12));
-        tvStepTip.setBackground(roundBg(C_AMBER_SOFT, 14));
+        tvStepTip = text("点哪一项，这里就显示那一步该怎么点，字会一直留着。", F_SUB, C_SUB, false);
+        tvStepTip.setPadding(dip(S_LG), dip(S_MD), dip(S_LG), dip(S_MD));
+        tvStepTip.setBackground(strokeBg(C_LINE, C_CARD, R_CARD));
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        slp.topMargin = dip(16);
-        slp.bottomMargin = dip(14);
+        slp.topMargin = dip(S_LG);
+        slp.bottomMargin = dip(S_MD);
         root.addView(tvStepTip, slp);
 
         root.addView(btn2("都开好了，进应用", "", true, new View.OnClickListener() {
@@ -886,15 +938,15 @@ public class ConfigActivity extends Activity {
         root.addView(btn2("重新检查一遍", "", false, new View.OnClickListener() {
             @Override public void onClick(View v) {
                 refreshStatus();
-                toast(permReady() ? "①③ 都齐了 ✓" : "还有没开完的，看上面对应的状态");
+                toast(permReady() ? "①③ 都齐了" : "还有没开完的，看上面对应的状态");
             }
         }), btnSmallLp());
 
         // 可选增强：允许「显示在其他应用上层」后，跳到系统设置页会跟着一张引导卡片
-        tvOverlayGuide = text("", 12, C_SUB, false);
+        tvOverlayGuide = text("", F_SUB, C_SUB, false);
         tvOverlayGuide.setGravity(Gravity.CENTER);
-        tvOverlayGuide.setPadding(dip(12), dip(12), dip(12), dip(12));
-        tvOverlayGuide.setBackground(strokeBg(C_LINE, C_CARD, 14));
+        tvOverlayGuide.setPadding(dip(S_MD), dip(S_MD), dip(S_MD), dip(S_MD));
+        tvOverlayGuide.setBackground(strokeBg(C_LINE, C_CARD, R_CARD));
         tvOverlayGuide.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 if (GuideOverlay.canDraw(ConfigActivity.this)) {
@@ -915,7 +967,7 @@ public class ConfigActivity extends Activity {
         });
         LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        olp.topMargin = dip(14);
+        olp.topMargin = dip(S_MD);
         root.addView(tvOverlayGuide, olp);
         return sv;
     }
@@ -923,8 +975,8 @@ public class ConfigActivity extends Activity {
     private LinearLayout.LayoutParams statusLp() {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dip(7);
-        lp.bottomMargin = dip(12);
+        lp.topMargin = dip(S_SM);
+        lp.bottomMargin = dip(S_MD);
         return lp;
     }
 
@@ -933,21 +985,21 @@ public class ConfigActivity extends Activity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setBackground(strokeBg(C_LINE, C_CARD, 18));
+        card.setBackground(strokeBg(C_LINE, C_CARD, R_CARD));
         card.setElevation(dip(3));
-        card.setPadding(dip(15), dip(15), dip(15), dip(15));
+        card.setPadding(dip(S_LG), dip(S_LG), dip(S_LG), dip(S_LG));
 
         LinearLayout badge = new LinearLayout(this);
-        badge.setBackground(roundBg(C_PRIMARY, 13));
+        badge.setBackground(roundBg(C_PRIMARY, S_MD));
         badge.setGravity(Gravity.CENTER);
-        badge.addView(icon(LIcon.SPEAKER, 24, Color.WHITE));
+        badge.addView(icon(LIcon.SPEAKER, Ui.ICON, Color.WHITE));
         card.addView(badge, new LinearLayout.LayoutParams(dip(46), dip(46)));
 
         LinearLayout t = new LinearLayout(this);
         t.setOrientation(LinearLayout.VERTICAL);
-        t.setPadding(dip(13), 0, dip(10), 0);
-        t.addView(text("见一面", 16, C_TEXT, true));
-        TextView s = text("无障碍服务 · 点右边的开关打开", 11, C_SUB, false);
+        t.setPadding(dip(S_MD), 0, dip(S_SM), 0);
+        t.addView(text("见一面", F_BTN, C_TEXT, true));
+        TextView s = text("无障碍服务 · 点右边的开关打开", F_SUB, C_SUB, false);
         s.setPadding(0, dip(3), 0, 0);
         t.addView(s);
         card.addView(t, new LinearLayout.LayoutParams(0,
@@ -955,9 +1007,9 @@ public class ConfigActivity extends Activity {
 
         // 蓝色轨道 + 白色滑块 + 半透明点击涟漪
         FrameLayout sw = new FrameLayout(this);
-        sw.setLayoutParams(new LinearLayout.LayoutParams(dip(48), dip(30)));
+        sw.setLayoutParams(new LinearLayout.LayoutParams(dip(48), dip(32)));
         View track = new View(this);
-        track.setBackground(roundBg(0xFF3B7DE0, 15));
+        track.setBackground(roundBg(C_PRIMARY, 15));
         sw.addView(track, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         View knob = new View(this);
@@ -970,7 +1022,7 @@ public class ConfigActivity extends Activity {
 
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        clp.bottomMargin = dip(12);
+        clp.bottomMargin = dip(S_MD);
         card.setLayoutParams(clp);
         return card;
     }
@@ -980,35 +1032,34 @@ public class ConfigActivity extends Activity {
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.HORIZONTAL);
         l.setGravity(Gravity.CENTER_VERTICAL);
-        l.addView(icon(LIcon.CHECK, 14, 0xFFA9A6A1));
-        TextView t = text(s, 11, 0xFFA09C97, false);
-        t.setPadding(dip(7), 0, 0, 0);
+        l.addView(icon(LIcon.CHECK, Ui.ICON, C_SUB));
+        TextView t = text(s, F_SUB, C_SUB, false);
+        t.setPadding(dip(S_SM), 0, 0, 0);
         t.setLineSpacing(dip(3), 1f);
         l.addView(t, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = dip(26);
+        lp.bottomMargin = dip(S_SEC);
         l.setLayoutParams(lp);
         return l;
     }
 
-    /** 整宽大按钮：primary 深色实心，否则白底描边 */
+    /** 整宽大按钮：未获取权限＝白底描边，已获取＝绿色实心。状态由 refreshStatus 刷新 */
     private View guideStep(String title, String sub, boolean primary,
                            View.OnClickListener l) {
         LinearLayout v = new LinearLayout(this);
         v.setOrientation(LinearLayout.VERTICAL);
         v.setGravity(Gravity.CENTER);
-        v.setBackground(primary ? roundBg(C_TEXT, 17) : strokeBg(C_LINE, C_CARD, 17));
-        if (primary) v.setElevation(dip(3));
-        v.setPadding(dip(16), dip(17), dip(16), dip(17));
+        v.setBackground(strokeBg(C_LINE, C_CARD, R_CARD));
+        v.setPadding(dip(S_LG), dip(S_LG), dip(S_LG), dip(S_LG));
         v.setMinimumHeight(dip(66));
-        TextView t1 = text(title, 17, primary ? Color.WHITE : C_TEXT, true);
+        TextView t1 = text(title, F_BTN, C_TEXT, true);
         t1.setGravity(Gravity.CENTER);
         v.addView(t1);
-        TextView t2 = text(sub, 11, primary ? 0xCCFFFFFF : C_SUB, false);
+        TextView t2 = text(sub, F_SUB, C_SUB, false);
         t2.setGravity(Gravity.CENTER);
-        t2.setPadding(0, dip(6), 0, 0);
+        t2.setPadding(0, dip(S_SM), 0, 0);
         v.addView(t2);
         v.setOnClickListener(l);
         v.setOnTouchListener(new View.OnTouchListener() {
@@ -1019,9 +1070,21 @@ public class ConfigActivity extends Activity {
         });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dip(8);
+        lp.topMargin = dip(S_SM);
         v.setLayoutParams(lp);
         return v;
+    }
+
+    /** 权限按钮换肤：没拿到＝白底描边，拿到了＝绿色实心 */
+    private void paintStepButton(View v, boolean done) {
+        if (v == null || !(v instanceof LinearLayout)) return;
+        LinearLayout box = (LinearLayout) v;
+        box.setBackground(done ? primaryBg(false) : strokeBg(C_LINE, C_CARD, R_CARD));
+        box.setElevation(done ? dip(3) : 0);
+        if (box.getChildCount() >= 2) {
+            ((TextView) box.getChildAt(0)).setTextColor(done ? Color.WHITE : C_TEXT);
+            ((TextView) box.getChildAt(1)).setTextColor(done ? 0xCCFFFFFF : C_SUB);
+        }
     }
 
     /** 有悬浮窗权限就显示贴底引导卡片，没有就退回原来的长 Toast */
@@ -1151,24 +1214,24 @@ public class ConfigActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dip(6), dip(12), dip(6), dip(12));
+        row.setPadding(dip(S_XS), dip(S_MD), dip(S_XS), dip(S_MD));
         wrapper.addView(row, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        row.addView(icon(iconType, 21, C_TEXT));
+        row.addView(icon(iconType, Ui.ICON, C_PRIMARY));
         LinearLayout t = new LinearLayout(this);
         t.setOrientation(LinearLayout.VERTICAL);
-        t.setPadding(dip(12), 0, dip(8), 0);
+        t.setPadding(dip(S_MD), 0, dip(S_SM), 0);
         t.addView(title);
-        TextView s = text(sub, 11, C_SUB, false);
+        TextView s = text(sub, F_SUB, C_SUB, false);
         s.setPadding(0, dip(3), 0, 0);
         t.addView(s);
         row.addView(t, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        TextView go = pill("去设置", C_PRIMARY_SOFT, C_PRIMARY);
-        go.setTextSize(12);
-        go.setPadding(dip(12), dip(7), dip(12), dip(7));
+        TextView go = pill("去设置", C_CARD, C_PRIMARY);
+        go.setTextSize(F_PILL);
+        go.setPadding(dip(S_MD), dip(S_SM), dip(S_MD), dip(S_SM));
         go.setOnClickListener(action);
         row.addView(go);
 
@@ -1194,25 +1257,25 @@ public class ConfigActivity extends Activity {
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(icon(LIcon.APPS, 26, C_PRIMARY));
+        head.addView(icon(LIcon.APPS, Ui.ICON, C_PRIMARY));
         LinearLayout htxt = new LinearLayout(this);
         htxt.setOrientation(LinearLayout.VERTICAL);
-        htxt.setPadding(dip(11), 0, 0, 0);
-        htxt.addView(text("应用", 22, C_TEXT, true));
-        TextView hsub = text("一张卡一个人：点卡改设置，点「拨一下」直接打", 12, C_SUB, false);
-        hsub.setPadding(0, dip(4), 0, 0);
+        htxt.setPadding(dip(S_MD), 0, 0, 0);
+        htxt.addView(text("应用", F_PAGE, C_TEXT, true));
+        TextView hsub = text("一张卡一个人：点卡改设置，点「拨一下」直接打", F_SUB, C_SUB, false);
+        hsub.setPadding(0, dip(S_XS), 0, 0);
         htxt.addView(hsub);
         head.addView(htxt, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        head.setPadding(0, 0, 0, dip(14));
+        head.setPadding(0, 0, 0, dip(S_LG));
         root.addView(head);
 
         llList = new LinearLayout(this);
         llList.setOrientation(LinearLayout.VERTICAL);
         root.addView(llList);
 
-        TextView tip = text("不联网、不上传。示教只记你在屏幕上点了几下，回放时照这些位置点回微信。", 11, C_SUB, false);
-        tip.setPadding(dip(4), dip(8), 0, 0);
+        TextView tip = text("不联网、不上传。示教只记你在屏幕上点了几下，回放时照这些位置点回微信。", F_SUB, C_SUB, false);
+        tip.setPadding(dip(S_XS), dip(S_SM), 0, 0);
         root.addView(tip);
 
         sv.setVisibility(View.GONE);
@@ -1241,13 +1304,13 @@ public class ConfigActivity extends Activity {
             LinearLayout eh = new LinearLayout(this);
             eh.setOrientation(LinearLayout.HORIZONTAL);
             eh.setGravity(Gravity.CENTER_VERTICAL);
-            eh.addView(icon(LIcon.IMAGE, 22, C_PRIMARY));
-            TextView et = text("还没有人", 16, C_TEXT, true);
-            et.setPadding(dip(10), 0, 0, 0);
+            eh.addView(icon(LIcon.IMAGE, Ui.ICON, C_PRIMARY));
+            TextView et = text("还没有人", F_BTN, C_TEXT, true);
+            et.setPadding(dip(S_SM), 0, 0, 0);
             eh.addView(et);
             empty.addView(eh);
-            TextView h = text("点底部「添加」，填她的微信备注名、放张照片，再教它点一遍。", 12, C_SUB, false);
-            h.setPadding(0, dip(8), 0, 0);
+            TextView h = text("点底部「添加」，填她的微信备注名、放张照片，再教它点一遍。", F_SUB, C_SUB, false);
+            h.setPadding(0, dip(S_SM), 0, 0);
             empty.addView(h);
             empty.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -1268,16 +1331,16 @@ public class ConfigActivity extends Activity {
     private View personCard(final Prefs.Entry e) {
         LinearLayout cardV = new LinearLayout(this);
         cardV.setOrientation(LinearLayout.VERTICAL);
-        cardV.setBackground(strokeBg(C_LINE, C_CARD, 22));
-        cardV.setElevation(dip(4));
+        cardV.setBackground(strokeBg(C_LINE, C_CARD, R_CARD));
+        cardV.setElevation(dip(S_XS));
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        clp.bottomMargin = dip(16);
+        clp.bottomMargin = dip(S_LG);
         cardV.setLayoutParams(clp);
 
         // ── 大图区：照片 + 底部渐变 + 名字 + 状态 + 拨号圆钮 ──
         FrameLayout hero = new FrameLayout(this);
-        hero.setBackground(roundBg(C_PLACEHOLDER, 22));
+        hero.setBackground(roundBg(C_PLACEHOLDER, R_CARD));
         hero.setClipToOutline(true);
         cardV.addView(hero, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dip(176)));
@@ -1295,7 +1358,7 @@ public class ConfigActivity extends Activity {
         ImageView scrim = new ImageView(this);
         GradientDrawable gd = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{0x00000000, 0x8C000000, 0xD9000000});
-        gd.setCornerRadius(dip(22));
+        gd.setCornerRadius(dip(24));
         scrim.setBackground(gd);
         scrim.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -1303,14 +1366,14 @@ public class ConfigActivity extends Activity {
 
         LinearLayout info = new LinearLayout(this);
         info.setOrientation(LinearLayout.VERTICAL);
-        info.setPadding(dip(16), 0, dip(78), 0);
+        info.setPadding(dip(S_LG), 0, dip(78), 0);
         FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         ilp.gravity = Gravity.BOTTOM | Gravity.START;
-        ilp.bottomMargin = dip(16);
+        ilp.bottomMargin = dip(S_LG);
         hero.addView(info, ilp);
 
-        info.addView(text(e.target, 22, Color.WHITE, true));
+        info.addView(text(e.target, F_PAGE, Color.WHITE, true));
 
         String sc = Prefs.getScript(this, e.target);
         int steps = 0, pts = 0;
@@ -1323,11 +1386,11 @@ public class ConfigActivity extends Activity {
                 : "已录 " + steps + " 步" + (pts > steps ? " · " + pts + " 下" : "")
                   + (e.speaker ? " · 免提" : ""),
                 12, Color.WHITE, false);
-        badge.setBackground(roundBg(steps == 0 ? 0x3DFFFFFF : 0x3D000000, 10));
-        badge.setPadding(dip(9), dip(5), dip(9), dip(5));
+        badge.setBackground(roundBg(steps == 0 ? 0x3DFFFFFF : 0x3D000000, S_MD));
+        badge.setPadding(dip(S_SM), dip(S_XS), dip(S_SM), dip(S_XS));
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        blp.topMargin = dip(8);
+        blp.topMargin = dip(S_SM);
         info.addView(badge, blp);
 
         // 右下角：一眼能看见的大拨号钮
@@ -1335,12 +1398,12 @@ public class ConfigActivity extends Activity {
         fab.setOrientation(LinearLayout.HORIZONTAL);
         fab.setGravity(Gravity.CENTER);
         fab.setBackground(roundBg(C_PRIMARY, 999));
-        fab.setElevation(dip(5));
-        fab.addView(icon(LIcon.PHONE, 24, Color.WHITE));
+        fab.setElevation(dip(S_XS));
+        fab.addView(icon(LIcon.PHONE, Ui.ICON, Color.WHITE));
         FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(dip(56), dip(56));
         flp.gravity = Gravity.BOTTOM | Gravity.END;
-        flp.rightMargin = dip(14);
-        flp.bottomMargin = dip(14);
+        flp.rightMargin = dip(S_LG);
+        flp.bottomMargin = dip(S_MD);
         hero.addView(fab, flp);
         fab.setOnTouchListener(new View.OnTouchListener() {
             @Override
@@ -1395,7 +1458,7 @@ public class ConfigActivity extends Activity {
         LinearLayout navTop = new LinearLayout(this);
         navTop.setOrientation(LinearLayout.HORIZONTAL);
         navTop.setGravity(Gravity.CENTER_VERTICAL);
-        LIcon back = icon(LIcon.BACK, 22, C_TEXT);
+        LIcon back = icon(LIcon.BACK, Ui.ICON, C_TEXT);
         back.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -1404,8 +1467,8 @@ public class ConfigActivity extends Activity {
             }
         });
         navTop.addView(back);
-        TextView backT = text("应用", 14, C_TEXT, false);
-        backT.setPadding(dip(8), dip(4), 0, dip(4));
+        TextView backT = text("应用", F_BODY, C_TEXT, false);
+        backT.setPadding(dip(S_SM), dip(S_XS), 0, dip(S_XS));
         backT.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -1415,77 +1478,87 @@ public class ConfigActivity extends Activity {
         });
         navTop.addView(backT);
         navTop.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
-        dTitle = text("", 12, C_SUB, false);
+        dTitle = text("", F_SUB, C_SUB, false);
         navTop.addView(dTitle);
         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        nlp.bottomMargin = dip(10);
+        nlp.bottomMargin = dip(S_SM);
         root.addView(navTop, nlp);
 
-        LinearLayout cPhoto = card(root);
-        dBanner = new ImageView(this);
-        dBanner.setLayoutParams(new LinearLayout.LayoutParams(
+        cPhoto = card(root);
+        dTagPhoto = stateTag(cPhoto, LIcon.IMAGE, "照片", "选一张亲人的正面照，桌面图标会用它");
+
+        // 照片占位：浅灰底 + 1dp 边框 + 居中图标与提示，不再是一大片素白
+        FrameLayout photoBox = new FrameLayout(this);
+        photoBox.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dip(150)));
+        photoBox.setBackground(strokeBg(C_LINE, Ui.PHOTO_BG, R_CARD));
+
+        dBanner = new ImageView(this);
+        dBanner.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         dBanner.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        dBanner.setBackground(roundBg(C_PLACEHOLDER, 14));
         dBanner.setClipToOutline(true);
-        cPhoto.addView(dBanner);
+        photoBox.addView(dBanner);
 
-        LinearLayout pH = new LinearLayout(this);
-        pH.setOrientation(LinearLayout.HORIZONTAL);
-        pH.setGravity(Gravity.CENTER_VERTICAL);
-        pH.setPadding(0, dip(12), 0, 0);
-        dAvatar = new ImageView(this);
-        dAvatar.setLayoutParams(new LinearLayout.LayoutParams(dip(56), dip(56)));
-        dAvatar.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        dAvatar.setBackground(roundBg(C_PLACEHOLDER, 14));
-        dAvatar.setClipToOutline(true);
-        pH.addView(dAvatar);
-
-        TextView pick = text("换一张照片", 13, C_PRIMARY, true);
-        pick.setPadding(dip(10), dip(10), 0, dip(10));
-        pick.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
-                i.setType("image/*");
-                i.addCategory(Intent.CATEGORY_OPENABLE);
-                try {
-                    startActivityForResult(Intent.createChooser(i, "选择头像照片"), REQ_PICK);
-                } catch (Throwable t) {
-                    toast("没有相册应用");
-                }
-            }
+        phHint = new LinearLayout(this);
+        phHint.setOrientation(LinearLayout.VERTICAL);
+        phHint.setGravity(Gravity.CENTER);
+        phHint.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        phHint.addView(icon(LIcon.IMAGE, Ui.ICON_LARGE, Ui.PHOTO_ICON));
+        TextView phText = text("点这里选一张亲人的照片", F_SUB, Ui.PHOTO_TEXT, false);
+        phText.setGravity(Gravity.CENTER);
+        phText.setPadding(0, dip(S_SM), 0, 0);
+        phHint.addView(phText);
+        phHint.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { pickPhoto(); }
         });
-        pH.addView(pick, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        cPhoto.addView(pH);
+        photoBox.addView(phHint);
+        dBanner.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { pickPhoto(); }
+        });
+        cPhoto.addView(photoBox);
 
-        LinearLayout cName = card(root);
-        cardTitleIcon(cName, LIcon.LOG, "名字", "要和微信里的备注一模一样，搜索靠它");
+        // 「换一张照片」：整宽描边按钮，去掉旁边那个突兀的小展示框
+        TextView pick = text("换一张照片", F_BODY, C_PRIMARY, true);
+        pick.setGravity(Gravity.CENTER);
+        pick.setBackground(strokeBg(C_LINE, C_CARD, R_CARD));
+        pick.setPadding(dip(S_LG), dip(S_MD), dip(S_LG), dip(S_MD));
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        plp.topMargin = dip(S_MD);
+        pick.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { pickPhoto(); }
+        });
+        cPhoto.addView(pick, plp);
+
+        cName = card(root);
+        dTagName = stateTag(cName, LIcon.LOG, "名字", "要和微信里的备注一模一样，搜索靠它");
 
         etName = new FloatLabelEdit(this);
         etName.label("微信备注名").colors(C_SUB, C_PRIMARY);
-        etName.setTextSize(17);
+        etName.setTextSize(F_BODY);
         etName.setInputType(InputType.TYPE_CLASS_TEXT);
-        etName.setBackground(strokeBg(C_LINE, C_CARD, 14));
+        etName.setBackground(strokeBg(C_LINE, C_CARD, R_CARD));
         LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        elp.topMargin = dip(10);
+        elp.topMargin = dip(S_MD);
         cName.addView(etName, elp);
 
         // 常驻帮助文字：输入时不消失
-        TextView hint = text("填写微信里显示的名字，必须一模一样；例如：妈妈", 11, C_SUB, false);
-        hint.setPadding(dip(4), dip(8), 0, 0);
+        TextView hint = text("填写微信里显示的名字，必须一模一样；例如：妈妈", F_SUB, C_SUB, false);
+        hint.setPadding(dip(S_XS), dip(S_SM), 0, 0);
         cName.addView(hint);
-        TextView hint2 = text("改了名字就等于换了一个人，原来那个的示教还留着。", 11, C_SUB, false);
-        hint2.setPadding(dip(4), dip(3), 0, 0);
+        TextView hint2 = text("改了名字就等于换了一个人，原来那个的示教还留着。", F_SUB, C_SUB, false);
+        hint2.setPadding(dip(S_XS), dip(3), 0, 0);
         cName.addView(hint2);
 
         cbSpeaker = new CheckBox(this);
         cbSpeaker.setText("接通后自动开免提、音量拉满");
-        cbSpeaker.setTextSize(13);
+        cbSpeaker.setTextSize(F_BODY);
         cbSpeaker.setChecked(true);
-        cbSpeaker.setPadding(0, dip(10), 0, 0);
+        cbSpeaker.setPadding(0, dip(S_SM), 0, 0);
         cbSpeaker.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton b, boolean checked) {
@@ -1501,8 +1574,8 @@ public class ConfigActivity extends Activity {
         });
         cName.addView(cbSpeaker);
 
-        LinearLayout cTeach = card(root);
-        cardTitleIcon(cTeach, LIcon.PLAY, "教它点一遍", "点几下就记几下，不预设步数。输入法那种连点，点亮「组」能收成一步。");
+        cTeach = card(root);
+        dTagTeach = stateTag(cTeach, LIcon.PLAY, "教它点一遍", "点几下就记几下，不预设步数。输入法那种连点，点亮「组」能收成一步。");
 
         btnDTeach = btn2("开始示教", "会先清掉微信后台，从主界面重新开始", true, new View.OnClickListener() {
             @Override
@@ -1512,8 +1585,8 @@ public class ConfigActivity extends Activity {
         });
         cTeach.addView(btnDTeach, btnLp());
 
-        dTeachState = text("先填名字，录的时候要靠它搜索。", 12, C_AMBER, false);
-        dTeachState.setPadding(dip(2), dip(10), 0, 0);
+        dTeachState = text("先填名字，录的时候要靠它搜索。", F_SUB, C_AMBER, false);
+        dTeachState.setPadding(dip(S_XS), dip(S_SM), 0, 0);
         cTeach.addView(dTeachState);
 
         btnDClear = btn2("清掉这个人的示教", "清完要重新教一遍才能用", false, new View.OnClickListener() {
@@ -1543,8 +1616,8 @@ public class ConfigActivity extends Activity {
         });
         cTeach.addView(btnDClear, btnSmallLp());
 
-        LinearLayout cHome = card(root);
-        cardTitleIcon(cHome, LIcon.APPS, "放到桌面", "图标小、小组件大。给老人用，建议小组件。");
+        cHome = card(root);
+        dTagHome = stateTag(cHome, LIcon.APPS, "放到桌面", "图标小、小组件大。给老人用，建议小组件。");
         cHome.addView(btn2("添加桌面小组件", "大块头，好按；一块只归这一个人", true, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -1570,8 +1643,8 @@ public class ConfigActivity extends Activity {
         });
         cRun.addView(btnDTest, btnLp());
 
-        TextView delHint = text("危险操作", 12, C_RED, false);
-        delHint.setPadding(dip(6), dip(8), 0, dip(2));
+        TextView delHint = text("危险操作", F_SUB, C_RED, false);
+        delHint.setPadding(dip(S_SM), dip(S_SM), 0, dip(S_XS));
         root.addView(delHint);
 
         btnDDelete = btn2("删除这个人", "照片和示教一起删", false, new View.OnClickListener() {
@@ -1619,7 +1692,6 @@ public class ConfigActivity extends Activity {
             etName.setText("");
             cbSpeaker.setChecked(true);
             dBanner.setImageDrawable(null);
-            dAvatar.setImageDrawable(null);
             btnDDelete.setVisibility(View.GONE);
             btnDClear.setVisibility(View.GONE);
         } else {
@@ -1630,11 +1702,10 @@ public class ConfigActivity extends Activity {
             if (e.photo != null && e.photo.length() > 0 && new File(e.photo).exists()) {
                 photoPath = e.photo;
                 dBanner.setImageBitmap(ImgUtil.load(e.photo, 480));
-                dAvatar.setImageBitmap(ImgUtil.load(e.photo, 168));
+                if (phHint != null) phHint.setVisibility(View.GONE);
             } else {
                 dBanner.setImageDrawable(null);
-                dAvatar.setImageDrawable(null);
-            }
+                }
             btnDDelete.setVisibility(View.VISIBLE);
             btnDClear.setVisibility(View.VISIBLE);
         }
@@ -1660,10 +1731,21 @@ public class ConfigActivity extends Activity {
                 dTeachState.setTextColor(C_AMBER);
             } else {
                 dTeachState.setText("「" + n + "」已录 " + steps + " 步"
-                        + (pts > steps ? "（共 " + pts + " 下）" : "") + " ✓");
+                        + (pts > steps ? "（共 " + pts + " 下）" : "") );
                 dTeachState.setTextColor(C_GREEN);
             }
         }
+        // 添加页：没完成＝白、完成＝绿
+        boolean hasPhoto = photoPath.length() > 0 && new File(photoPath).exists();
+        boolean hasName = n.length() > 0;
+        boolean hasScript = n.length() > 0 && Prefs.getScript(this, n).length() > 0;
+        boolean pinned = n.length() > 0 && (ShortcutHelper.isPinned(this, n)
+                || Prefs.flag(this, KEY_PIN));
+        paintCard(cPhoto, dTagPhoto, hasPhoto);
+        paintCard(cName, dTagName, hasName);
+        paintCard(cTeach, dTagTeach, hasScript);
+        paintCard(cHome, dTagHome, pinned);
+
         boolean ready = isAutoOn() && AutoService.isConnected();
         if (btnDTeach != null) {
             btnDTeach.setEnabled(ready);
@@ -1684,7 +1766,7 @@ public class ConfigActivity extends Activity {
 
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        hlp.bottomMargin = dip(6);
+        hlp.bottomMargin = dip(S_SM);
         root.addView(titleRow("设置", "平时不用动，出问题再进来"), hlp);
 
         // ── 分组：行为 ──
@@ -1703,8 +1785,8 @@ public class ConfigActivity extends Activity {
         r1.addView(cb);
 
         LinearLayout r2 = settingRow(root, LIcon.SLIDERS, "回放速度", "点一下换下一档", true);
-        tvSpeed = text("", 13, C_SUB, false);
-        tvSpeed.setPadding(0, 0, dip(2), 0);
+        tvSpeed = text("", F_SUB, C_SUB, false);
+        tvSpeed.setPadding(0, 0, dip(S_XS), 0);
         r2.addView(tvSpeed);
         r2.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -1731,7 +1813,7 @@ public class ConfigActivity extends Activity {
                     }
                 });
 
-        settingRow(root, LIcon.SPEAKER, "取消静音 + 音量拉满", "给视频通话用的", true)
+        settingRow(root, LIcon.SPEAKER, "音量拉满 + 通话时取消静音", "音量立即生效；通话页会自动找静音键点掉", true)
                 .setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -1758,6 +1840,27 @@ public class ConfigActivity extends Activity {
                                                 getSystemService(CLIPBOARD_SERVICE);
                                         cm.setPrimaryClip(android.content.ClipData.newPlainText("wxcall", AutoService.logText()));
                                         toast("日志已复制，粘贴给我就行");
+                                    }
+                                })
+                                .show();
+                    }
+                });
+
+        // 无障碍掉权限诊断：连接/断开事件持久化，进程被杀也能查
+        settingRow(root, LIcon.REFRESH, "无障碍掉线记录", "权限莫名掉了就看这里", true)
+                .setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        String d = AutoService.diagText(ConfigActivity.this);
+                        String head = "当前：系统设置里" + (isAutoOn() ? "已开启" : "未开启")
+                                + " / 服务" + (AutoService.isConnected() ? "已连接" : "未连接");
+                        new AlertDialog.Builder(ConfigActivity.this)
+                                .setTitle("无障碍掉线记录")
+                                .setMessage(head + "\n\n" + d
+                                        + "\n\n常见原因：覆盖安装 APK 后，系统会把无障碍开关作废（显示「此服务出现故障」），需要关总开关再开回来。")
+                                .setPositiveButton("关闭", null)
+                                .setNeutralButton("去设置", new DialogInterface.OnClickListener() {
+                                    @Override public void onClick(DialogInterface d, int w) {
+                                        openAccessibility();
                                     }
                                 })
                                 .show();
@@ -1814,8 +1917,8 @@ public class ConfigActivity extends Activity {
                     }
                 });
 
-        TextView ver = text("见一面 v1.0", 11, C_SUB, false);
-        ver.setPadding(dip(6), dip(16), 0, 0);
+        TextView ver = text("见一面 v1.0", F_SUB, C_SUB, false);
+        ver.setPadding(dip(S_SM), dip(S_LG), 0, 0);
         root.addView(ver);
 
         refreshSpeedLabel();
@@ -1825,12 +1928,12 @@ public class ConfigActivity extends Activity {
 
     /** 分组标题：小字、在系统色浅底上，组间留白由调用处的 margin 保证 */
     private void groupTitle(LinearLayout root, String title) {
-        TextView t = text(title, 12, C_SUB, false);
+        TextView t = text(title, F_SUB, C_SUB, false);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dip(18);
-        lp.bottomMargin = dip(2);
-        t.setPadding(dip(6), 0, 0, 0);
+        lp.topMargin = dip(S_LG);
+        lp.bottomMargin = dip(S_XS);
+        t.setPadding(dip(S_SM), 0, 0, 0);
         root.addView(t, lp);
     }
 
@@ -1841,18 +1944,18 @@ public class ConfigActivity extends Activity {
         box.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dip(20);
-        lp.bottomMargin = dip(2);
+        lp.topMargin = dip(S_SEC);
+        lp.bottomMargin = dip(S_XS);
         root.addView(box, lp);
 
-        box.addView(icon(iconType, 19, C_PRIMARY));
+        box.addView(icon(iconType, Ui.ICON, C_PRIMARY));
         LinearLayout t = new LinearLayout(this);
         t.setOrientation(LinearLayout.VERTICAL);
-        t.setPadding(dip(10), 0, 0, 0);
-        t.addView(text(title, 15, C_TEXT, true));
+        t.setPadding(dip(S_SM), 0, 0, 0);
+        t.addView(text(title, F_TITLE, C_TEXT, true));
         if (sub != null && sub.length() > 0) {
-            TextView s = text(sub, 11, C_SUB, false);
-            s.setPadding(0, dip(2), 0, 0);
+            TextView s = text(sub, F_SUB, C_SUB, false);
+            s.setPadding(0, dip(S_XS), 0, 0);
             t.addView(s);
         }
         box.addView(t, new LinearLayout.LayoutParams(0,
@@ -1875,24 +1978,24 @@ public class ConfigActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dip(6), dip(13), dip(6), dip(13));
+        row.setPadding(dip(S_SM), dip(S_MD), dip(S_SM), dip(S_MD));
         wrapper.addView(row, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        row.addView(icon(iconType, 21, color));
+        row.addView(icon(iconType, Ui.ICON, color));
 
         LinearLayout t = new LinearLayout(this);
         t.setOrientation(LinearLayout.VERTICAL);
-        t.setPadding(dip(13), 0, dip(8), 0);
-        t.addView(text(title, 14, color, true));
+        t.setPadding(dip(S_MD), 0, dip(S_SM), 0);
+        t.addView(text(title, F_BODY, color, true));
         if (sub != null && sub.length() > 0) {
-            TextView s = text(sub, 11, C_SUB, false);
+            TextView s = text(sub, F_SUB, C_SUB, false);
             s.setPadding(0, dip(3), 0, 0);
             t.addView(s);
         }
         row.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        if (chevron) row.addView(icon(LIcon.CHEVRON, 16, C_SUB));
+        if (chevron) row.addView(icon(LIcon.CHEVRON, Ui.ICON, C_SUB));
 
         // 底部细分隔线：去掉卡片后靠它维持「一行一项」的秩序
         View divider = new View(this);
@@ -1920,13 +2023,13 @@ public class ConfigActivity extends Activity {
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(icon(LIcon.HELP, 26, C_PRIMARY));
+        head.addView(icon(LIcon.HELP, Ui.ICON, C_PRIMARY));
         LinearLayout htxt = new LinearLayout(this);
         htxt.setOrientation(LinearLayout.VERTICAL);
-        htxt.setPadding(dip(11), 0, 0, 0);
-        htxt.addView(text("帮助", 22, C_TEXT, true));
-        TextView hsub = text("怎么用、权限怎么开", 12, C_SUB, false);
-        hsub.setPadding(0, dip(4), 0, 0);
+        htxt.setPadding(dip(S_MD), 0, 0, 0);
+        htxt.addView(text("帮助", F_PAGE, C_TEXT, true));
+        TextView hsub = text("怎么用、权限怎么开", F_SUB, C_SUB, false);
+        hsub.setPadding(0, dip(S_XS), 0, 0);
         htxt.addView(hsub);
         head.addView(htxt, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -1936,7 +2039,7 @@ public class ConfigActivity extends Activity {
         TextView d = text("桌面上放一张她的大方块，点一下 → 打开微信 → 找到她 → 发起视频通话。\n\n"
                 + "它不是读微信的界面，而是照着你「教」的那一遍，把同样的位置再点一遍。"
                 + "所以微信界面变了、换了手机，就要重教一次。", 12, C_SUB, false);
-        d.setPadding(dip(6), dip(8), 0, 0);
+        d.setPadding(dip(S_SM), dip(S_SM), 0, 0);
         root.addView(d);
 
         sectionTitle(root, LIcon.LOCK, "权限怎么开", "每个品牌入口不一样，教程里写得比较细");
@@ -1955,11 +2058,11 @@ public class ConfigActivity extends Activity {
         TextView e1 = text("· 无障碍显示「出现故障」：覆盖安装后常见，关一下总开关再开回来。\n"
                 + "· 点了没反应：多半是微信界面变了，重教一遍。\n"
                 + "· 只到了聊天页、没进视频：示教最后两步没点准，重录后两步。", 12, C_SUB, false);
-        e1.setPadding(dip(6), dip(8), 0, 0);
+        e1.setPadding(dip(S_SM), dip(S_SM), 0, 0);
         root.addView(e1);
 
-        TextView ver = text("见一面 v1.0　不联网、不上传", 11, C_SUB, false);
-        ver.setPadding(dip(6), dip(4), 0, 0);
+        TextView ver = text("见一面 v1.0　不联网、不上传", F_SUB, C_SUB, false);
+        ver.setPadding(dip(S_SM), dip(S_XS), 0, 0);
         root.addView(ver);
 
         sv.setVisibility(View.GONE);
@@ -2008,7 +2111,7 @@ public class ConfigActivity extends Activity {
     private void openAccessibility() {
         Prefs.setFlag(this, "waiting_acc", true);
         String fb = MiuiPerm.openAccessibilityDetail(this);
-        showGuideOrToast(fb, "在「已下载的应用」里点「见一面」→ 打开", "见一面 · 无障碍服务",
+        showGuideOrToast(fb, "在「无障碍」里点「见一面」→ 打开", "见一面 · 无障碍服务",
                 new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
         returnLater(15000);
     }
@@ -2061,6 +2164,17 @@ public class ConfigActivity extends Activity {
         }
     }
 
+    private void pickPhoto() {
+        Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+        i.setType("image/*");
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        try {
+            startActivityForResult(Intent.createChooser(i, "选择头像照片"), REQ_PICK);
+        } catch (Throwable t) {
+            toast("没有相册应用");
+        }
+    }
+
     private void pickResult(Uri uri) {
         try {
             InputStream in = getContentResolver().openInputStream(uri);
@@ -2074,7 +2188,7 @@ public class ConfigActivity extends Activity {
             in.close();
             photoPath = f.getAbsolutePath();
             dBanner.setImageBitmap(ImgUtil.load(photoPath, 480));
-            dAvatar.setImageBitmap(ImgUtil.load(photoPath, 168));
+            if (phHint != null) phHint.setVisibility(View.GONE);
             toast("照片已选好");
             String cur = etName.getText().toString().trim();
             if (cur.length() > 0) {
@@ -2252,7 +2366,7 @@ public class ConfigActivity extends Activity {
         if (!isAutoOn()) {
             new AlertDialog.Builder(this)
                     .setTitle("无障碍还没开")
-                    .setMessage("必须去系统设置里把它打开，流程才会真正跑起来——\n\n设置 → 无障碍 → 已下载的应用 → 见一面 → 打开。\n\n现在就去开？")
+                    .setMessage("必须去系统设置里把它打开，流程才会真正跑起来——\n\n设置里搜「无障碍」→ 找到「见一面」→ 打开。\n\n现在就去开？")
                     .setPositiveButton("去开启", new DialogInterface.OnClickListener() {
                         @Override
                         public void onClick(DialogInterface d, int w) {
@@ -2287,26 +2401,25 @@ public class ConfigActivity extends Activity {
         boolean pinTouched = Prefs.flag(this, KEY_PIN_TOUCHED);
 
         if (tvRestrict != null) {
-            tvRestrict.setText(rst ? "① 允许应用获取权限 · 已允许" : "① 允许应用获取权限 · 待设置");
-            tvRestrict.setTextColor(rst ? C_GREEN : C_RED);
+            tvRestrict.setText(rst ? "① 已允许" : "① 待设置");
+            tvRestrict.setTextColor(rst ? C_DONE : C_TODO);
         }
         if (tvPin != null) {
-            tvPin.setText(pin ? "② 桌面快捷方式 · 已验证"
-                    : (pinTouched ? "② 桌面快捷方式 · 已去设置"
-                    : "② 桌面快捷方式 · 用小组件可跳过"));
-            tvPin.setTextColor((pin || pinTouched) ? C_GREEN : C_AMBER);
+            tvPin.setText(pin ? "② 已添加" : (pinTouched ? "② 已去设置" : "② 可跳过"));
+            tvPin.setTextColor((pin || pinTouched) ? C_DONE : C_TODO);
         }
         if (tvAcc != null) {
-            tvAcc.setText(auto ? (conn ? "③ 无障碍服务 · 已连接" : "③ 无障碍服务 · 正在连接…")
-                    : "③ 无障碍服务 · 未开启");
-            tvAcc.setTextColor(auto ? C_GREEN : C_RED);
+            tvAcc.setText(auto ? (conn ? "③ 已连接" : "③ 正在连接…") : "③ 未开启");
+            tvAcc.setTextColor(auto ? C_DONE : C_TODO);
         }
+        paintStepButton(btnStepRestrict, rst);
+        paintStepButton(btnStepAcc, auto && conn);
         if (tvOverlayGuide != null) {
             boolean ok = GuideOverlay.canDraw(this);
             tvOverlayGuide.setText(ok
-                    ? "✓ 设置页跟随提示已开启（跳到系统设置时，底部会显示引导卡片）"
-                    : "＋ 开启「设置页跟随提示」（可选）：跳到系统设置时显示引导卡片");
-            tvOverlayGuide.setTextColor(ok ? C_GREEN : C_SUB);
+                    ? "设置页跟随提示已开启（跳到系统设置时，底部会显示引导卡片）"
+                    : "开启「设置页跟随提示」（可选）：跳到系统设置时显示引导卡片");
+            tvOverlayGuide.setTextColor(ok ? C_DONE : C_SUB);
         }
 
         if (!(rst && auto)) {
@@ -2325,13 +2438,26 @@ public class ConfigActivity extends Activity {
         }
     }
 
+    /**
+     * 系统「无障碍」总开关里是否登记了本服务。
+     * 之前用 contains 裸匹配，遇到多个服务/短名缩写容易误判；改成按冒号切分逐项比对
+     * ComponentName（flattenToString / flattenToShortString 两种写法都认）。
+     */
     private boolean isAutoOn() {
         try {
             String s = Settings.Secure.getString(getContentResolver(),
                     Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-            if (s == null) return false;
-            return s.contains(getPackageName() + "/" + AutoService.class.getName())
-                    || s.contains(getPackageName() + "/." + AutoService.class.getSimpleName());
+            if (s == null || s.length() == 0) return false;
+            android.content.ComponentName me = new android.content.ComponentName(
+                    getPackageName(), AutoService.class.getName());
+            String full = me.flattenToString();
+            String shorty = me.flattenToShortString();
+            for (String part : s.split(":")) {
+                String p = part.trim();
+                if (p.length() == 0) continue;
+                if (p.equals(full) || p.equals(shorty)) return true;
+            }
+            return false;
         } catch (Throwable t) {
             return false;
         }
@@ -2360,7 +2486,7 @@ public class ConfigActivity extends Activity {
                 case MotionEvent.ACTION_MOVE:
                     if (!caught) {
                         float dx = ev.getX() - x0, dy = ev.getY() - y0;
-                        if (Math.abs(dx) > dip(22) && Math.abs(dx) > Math.abs(dy) * 1.4f) {
+                        if (Math.abs(dx) > dip(24) && Math.abs(dx) > Math.abs(dy) * 1.4f) {
                             caught = true;
                             return true;   // 横滑由这一层接管，卡片不会误点
                         }
@@ -2424,9 +2550,9 @@ public class ConfigActivity extends Activity {
     /** 到边了，轻轻弹一下，让人知道已经到头 */
     private void bounce(int dir) {
         try {
-            content.animate().translationX(dir * dip(12)).setDuration(110).withEndAction(new Runnable() {
+            content.animate().translationX(dir * dip(S_MD)).setDuration(Ui.D_FAST).withEndAction(new Runnable() {
                 public void run() {
-                    content.animate().translationX(0).setDuration(180).start();
+                    content.animate().translationX(0).setDuration(Ui.D_MID).start();
                 }
             }).start();
         } catch (Throwable ignored) {
@@ -2437,7 +2563,7 @@ public class ConfigActivity extends Activity {
         try {
             content.setTranslationX(dir * content.getWidth() * 0.14f);
             content.setAlpha(0.72f);
-            content.animate().translationX(0).alpha(1f).setDuration(240)
+            content.animate().translationX(0).alpha(1f).setDuration(Ui.D_MID)
                     .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
         } catch (Throwable ignored) {
         }
@@ -2471,14 +2597,14 @@ public class ConfigActivity extends Activity {
     private LinearLayout.LayoutParams btnLp() {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dip(10);
+        lp.topMargin = dip(S_MD);
         return lp;
     }
 
     private LinearLayout.LayoutParams btnSmallLp() {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dip(8);
+        lp.topMargin = dip(S_SM);
         return lp;
     }
 

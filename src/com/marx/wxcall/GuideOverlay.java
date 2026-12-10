@@ -35,11 +35,15 @@ public final class GuideOverlay {
         @Override public void run() { hide(); }
     };
 
-    private static final int TEXT = 0xFF1C1917;
-    private static final int SUB = 0xFF6B6560;
-    private static final int LINE = 0xFFE8EAE8;
-    private static final int GREEN = 0xFF2E9E6B;
-
+    // 色号与尺寸统一来自 Ui.java
+    private static final int TEXT = Ui.TEXT;
+    private static final int SUB = Ui.SUB;
+    private static final int LINE = Ui.LINE;
+    private static final int GREEN = Ui.PRIMARY;
+    private static final int CARD = Ui.CARD;
+    private static final int BG = Ui.BG;
+    private static final int R_CARD = Ui.R_CARD;
+    private static final int F_TITLE = Ui.F_TITLE, F_BODY = Ui.F_BODY, F_SUB = Ui.F_SUB;
     private GuideOverlay() {}
 
     public static boolean canDraw(Context c) {
@@ -93,7 +97,7 @@ public final class GuideOverlay {
 
             LinearLayout card = new LinearLayout(app);
             card.setOrientation(LinearLayout.VERTICAL);
-            card.setBackground(round(0xFFFFFFFF, dip(app, 20)));
+            card.setBackground(round(CARD, dip(app, R_CARD)));
             card.setPadding(dip(app, 18), dip(app, 16), dip(app, 18), dip(app, 16));
             card.setElevation(dip(app, 8));
 
@@ -103,7 +107,7 @@ public final class GuideOverlay {
             top.setGravity(Gravity.CENTER_VERTICAL);
             TextView tv = new TextView(app);
             tv.setText(title);
-            tv.setTextSize(15);
+            tv.setTextSize(F_TITLE);
             tv.setTextColor(TEXT);
             tv.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
             tv.setLineSpacing(dip(app, 3), 1f);
@@ -129,8 +133,8 @@ public final class GuideOverlay {
             LinearLayout row = new LinearLayout(app);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setBackground(round(0xFFF7F8F7, dip(app, 14)));
-            GradientDrawable stroke = round(0xFFF7F8F7, dip(app, 14));
+            row.setBackground(round(BG, dip(app, R_CARD)));
+            GradientDrawable stroke = round(BG, dip(app, R_CARD));
             stroke.setStroke(d, LINE);
             row.setBackground(stroke);
             row.setPadding(dip(app, 12), dip(app, 11), dip(app, 12), dip(app, 11));
@@ -140,7 +144,7 @@ public final class GuideOverlay {
             rlp.topMargin = dip(app, 12);
 
             LinearLayout badge = new LinearLayout(app);
-            badge.setBackground(round(GREEN, dip(app, 10)));
+            badge.setBackground(round(GREEN, dip(app, 12)));
             badge.setGravity(Gravity.CENTER);
             badge.setLayoutParams(new LinearLayout.LayoutParams(dip(app, 34), dip(app, 34)));
             LIcon glyph = new LIcon(app);
@@ -151,7 +155,7 @@ public final class GuideOverlay {
 
             TextView name = new TextView(app);
             name.setText(rowLabel);
-            name.setTextSize(15);
+            name.setTextSize(F_TITLE);
             name.setTextColor(TEXT);
             name.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
             name.setPadding(dip(app, 12), 0, 0, 0);
@@ -183,7 +187,7 @@ public final class GuideOverlay {
             // 安全承诺
             TextView nt = new TextView(app);
             nt.setText(note);
-            nt.setTextSize(11);
+            nt.setTextSize(F_SUB);
             nt.setTextColor(SUB);
             nt.setLineSpacing(dip(app, 2), 1f);
             LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
