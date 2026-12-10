@@ -65,7 +65,7 @@ public class ConfigActivity extends Activity {
     private TextView[] tabTexts = new TextView[4];
     private View[] tabLines = new View[4];   // 选中下划线，一眼看清在哪一页
 
-    private TextView tvRestrict, tvPin, tvAcc, tvStepTip;
+    private TextView tvRestrict, tvPin, tvAcc, tvStepTip, tvOverlayGuide;
 
     private LinearLayout llList;
     private String listSig = "";
@@ -217,6 +217,7 @@ public class ConfigActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        GuideOverlay.hide();          // 回到应用就把系统页上的引导卡片收起来
         refreshStatus();
         ui.removeCallbacks(refresher);
         ui.postDelayed(refresher, 1500);
@@ -229,6 +230,13 @@ public class ConfigActivity extends Activity {
         super.onPause();
         ui.removeCallbacks(refresher);
         ui.removeCallbacks(demoRunner);
+        // 注意：这里不能 hide 浮层，跳到系统设置页时正是要它留在那儿
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        GuideOverlay.hide();
     }
 
     // ==================== 示教结束回传 ====================
@@ -787,60 +795,87 @@ public class ConfigActivity extends Activity {
 
     // ==================== 权限页 ====================
 
+    // ==================== 权限页 ====================
+
+    private static final String SAFE_NOTE =
+            "安全承诺：见一面不联网、不收集隐私信息；若系统提示风险，放心点击确定。";
+
     private ScrollView buildPermPage() {
         ScrollView sv = page();
         LinearLayout root = rootOf(sv);
 
-        LinearLayout head = new LinearLayout(this);
-        head.setOrientation(LinearLayout.HORIZONTAL);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(icon(LIcon.LOCK, 26, C_PRIMARY));
-        LinearLayout htxt = new LinearLayout(this);
-        htxt.setOrientation(LinearLayout.VERTICAL);
-        htxt.setPadding(dip(11), 0, 0, 0);
-        htxt.addView(text("先开权限", 22, C_TEXT, true));
-        TextView hsub = text("① 和 ③ 齐了才能用。点右边的按钮跳过去，开完自动回来。", 12, C_SUB, false);
-        hsub.setPadding(0, dip(4), 0, 0);
-        htxt.addView(hsub);
-        head.addView(htxt, new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        root.addView(head);
+        // 双色大标题：「开启」近黑 + 「见一面」灰
+        LinearLayout big = new LinearLayout(this);
+        big.setOrientation(LinearLayout.HORIZONTAL);
+        big.setGravity(Gravity.CENTER_VERTICAL);
+        big.addView(text("开启", 30, C_TEXT, true));
+        big.addView(text(" 见一面", 30, 0xFF9B9995, true));
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        blp.topMargin = dip(12);
+        root.addView(big, blp);
 
-        sectionTitle(root, LIcon.CHECK, "必须开", "这两项不开，用不了");
+        TextView intro = text(
+                "启用后，点一下桌面上的亲人照片，就能自动打开微信、找到这个人、发起视频通话。\n\n" +
+                "安卓要求手动开一次权限，之后不用再管。", 15, C_SUB, false);
+        intro.setPadding(0, dip(18), 0, 0);
+        root.addView(intro);
 
-        tvRestrict = text("① 允许应用获取权限", 14, C_RED, true);
-        permRow(root, LIcon.LOCK, tvRestrict,
-                "不开的话 ③ 是灰的、点不动", new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+        View gap = new View(this);
+        root.addView(gap, new LinearLayout.LayoutParams(1, dip(34)));
+
+        TextView lead = text("在「已下载的应用」里找到「见一面」→ 打开开关", 14, C_TEXT, true);
+        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        llp.bottomMargin = dip(12);
+        root.addView(lead, llp);
+
+        // 模拟系统里的那一行：图标 + 名称 + 开关 + 点击示意
+        root.addView(mockSwitchCard());
+
+        root.addView(safetyLine(SAFE_NOTE));
+
+        // 第一步 / 第二步：整宽大按钮（参考网易的深色实心 + 白底描边）
+        root.addView(guideStep("第一步  允许应用获取权限",
+                "不开的话，无障碍开关是灰的、点不动", true, new View.OnClickListener() {
+            @Override public void onClick(View v) {
                 Prefs.setFlag(ConfigActivity.this, KEY_RESTRICT, true);
                 setStepTip("在打开的「权限管理」页：点右上角「⋮」→ 允许应用获取权限。开完会自动往本页拉；没拉回来就按一次返回键。");
-                toastLong(MiuiPerm.openAppPermissionEditor(ConfigActivity.this));
+                String fb = MiuiPerm.openAppPermissionEditor(ConfigActivity.this);
+                showGuideOrToast(fb, "在「权限管理」页点右上角「⋮」", "允许应用获取权限",
+                        new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.parse("package:" + getPackageName())));
                 returnLater(12000);
                 refreshStatus();
             }
-        });
+        }));
 
-        tvAcc = text("③ 无障碍服务", 14, C_RED, true);
-        permRow(root, LIcon.SPEAKER, tvAcc,
-                "安卓要求手动开，躲不掉", new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+        tvRestrict = text("① 允许应用获取权限 · 待设置", 12, C_RED, true);
+        root.addView(tvRestrict, statusLp());
+
+        root.addView(guideStep("第二步  打开无障碍服务",
+                "安卓要求手动开，躲不掉", false, new View.OnClickListener() {
+            @Override public void onClick(View v) {
                 setStepTip("打开「见一面」的无障碍开关。开完会自动跳回本页；没跳就按一次返回键。");
                 openAccessibility();
             }
-        });
+        }));
+
+        tvAcc = text("③ 无障碍服务 · 未开启", 12, C_RED, true);
+        root.addView(tvAcc, statusLp());
 
         sectionTitle(root, LIcon.PLUS, "可选", "只用小组件的话可以跳过");
 
         tvPin = text("② 桌面快捷方式", 14, C_AMBER, true);
         permRow(root, LIcon.APPS, tvPin,
                 "只有「用图标」才需要", new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+            @Override public void onClick(View v) {
                 Prefs.setFlag(ConfigActivity.this, KEY_PIN_TOUCHED, true);
                 setStepTip("在打开的权限页：点「其他权限」→「桌面快捷方式」→ 始终允许。开完会自动往本页拉。");
-                toastLong(MiuiPerm.openShortcutPermission(ConfigActivity.this));
+                String fb = MiuiPerm.openShortcutPermission(ConfigActivity.this);
+                showGuideOrToast(fb, "在权限页找到「桌面快捷方式」", "桌面快捷方式 · 始终允许",
+                        new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.parse("package:" + getPackageName())));
                 returnLater(12000);
                 refreshStatus();
             }
@@ -851,12 +886,12 @@ public class ConfigActivity extends Activity {
         tvStepTip.setBackground(roundBg(C_AMBER_SOFT, 14));
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = dip(16);
         slp.bottomMargin = dip(14);
         root.addView(tvStepTip, slp);
 
         root.addView(btn2("都开好了，进应用", "", true, new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+            @Override public void onClick(View v) {
                 refreshStatus();
                 if (permReady()) toList();
                 else toast("还有没开完的，先开完（看上面的状态）");
@@ -864,13 +899,137 @@ public class ConfigActivity extends Activity {
         }), btnLp());
 
         root.addView(btn2("重新检查一遍", "", false, new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+            @Override public void onClick(View v) {
                 refreshStatus();
                 toast(permReady() ? "①③ 都齐了 ✓" : "还有没开完的，看上面对应的状态");
             }
         }), btnSmallLp());
+
+        // 可选增强：允许「显示在其他应用上层」后，跳到系统设置页会跟着一张引导卡片
+        tvOverlayGuide = text("", 12, C_SUB, false);
+        tvOverlayGuide.setGravity(Gravity.CENTER);
+        tvOverlayGuide.setPadding(dip(12), dip(12), dip(12), dip(12));
+        tvOverlayGuide.setBackground(strokeBg(C_LINE, C_CARD, 14));
+        tvOverlayGuide.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                GuideOverlay.openPermissionSettings(ConfigActivity.this);
+                toast("把「显示在其他应用上层」打开，回来后跳设置页就会有引导卡片");
+            }
+        });
+        LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        olp.topMargin = dip(14);
+        root.addView(tvOverlayGuide, olp);
         return sv;
+    }
+
+    private LinearLayout.LayoutParams statusLp() {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dip(7);
+        lp.bottomMargin = dip(12);
+        return lp;
+    }
+
+    /** 参考网易的模拟开关卡：绿色图标 + 应用名 + 蓝色开关 + 点击涟漪 */
+    private View mockSwitchCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setBackground(strokeBg(C_LINE, C_CARD, 18));
+        card.setElevation(dip(3));
+        card.setPadding(dip(15), dip(15), dip(15), dip(15));
+
+        LinearLayout badge = new LinearLayout(this);
+        badge.setBackground(roundBg(C_PRIMARY, 13));
+        badge.setGravity(Gravity.CENTER);
+        badge.addView(icon(LIcon.SPEAKER, 24, Color.WHITE));
+        card.addView(badge, new LinearLayout.LayoutParams(dip(46), dip(46)));
+
+        LinearLayout t = new LinearLayout(this);
+        t.setOrientation(LinearLayout.VERTICAL);
+        t.setPadding(dip(13), 0, dip(10), 0);
+        t.addView(text("见一面", 16, C_TEXT, true));
+        TextView s = text("无障碍服务 · 点右边的开关打开", 11, C_SUB, false);
+        s.setPadding(0, dip(3), 0, 0);
+        t.addView(s);
+        card.addView(t, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        // 蓝色轨道 + 白色滑块 + 半透明点击涟漪
+        FrameLayout sw = new FrameLayout(this);
+        sw.setLayoutParams(new LinearLayout.LayoutParams(dip(48), dip(30)));
+        View track = new View(this);
+        track.setBackground(roundBg(0xFF3B7DE0, 15));
+        sw.addView(track, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        View knob = new View(this);
+        knob.setBackground(roundBg(Color.WHITE, 11));
+        FrameLayout.LayoutParams klp = new FrameLayout.LayoutParams(dip(24), dip(24));
+        klp.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
+        klp.rightMargin = dip(3);
+        sw.addView(knob, klp);
+        card.addView(sw);
+
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        clp.bottomMargin = dip(12);
+        card.setLayoutParams(clp);
+        return card;
+    }
+
+    /** 灰色「安全承诺」小字，带勾 */
+    private View safetyLine(String s) {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.HORIZONTAL);
+        l.setGravity(Gravity.CENTER_VERTICAL);
+        l.addView(icon(LIcon.CHECK, 14, 0xFFA9A6A1));
+        TextView t = text(s, 11, 0xFFA09C97, false);
+        t.setPadding(dip(7), 0, 0, 0);
+        t.setLineSpacing(dip(3), 1f);
+        l.addView(t, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dip(26);
+        l.setLayoutParams(lp);
+        return l;
+    }
+
+    /** 整宽大按钮：primary 深色实心，否则白底描边 */
+    private View guideStep(String title, String sub, boolean primary,
+                           View.OnClickListener l) {
+        LinearLayout v = new LinearLayout(this);
+        v.setOrientation(LinearLayout.VERTICAL);
+        v.setGravity(Gravity.CENTER);
+        v.setBackground(primary ? roundBg(C_TEXT, 17) : strokeBg(C_LINE, C_CARD, 17));
+        if (primary) v.setElevation(dip(3));
+        v.setPadding(dip(16), dip(17), dip(16), dip(17));
+        v.setMinimumHeight(dip(66));
+        TextView t1 = text(title, 17, primary ? Color.WHITE : C_TEXT, true);
+        t1.setGravity(Gravity.CENTER);
+        v.addView(t1);
+        TextView t2 = text(sub, 11, primary ? 0xCCFFFFFF : C_SUB, false);
+        t2.setGravity(Gravity.CENTER);
+        t2.setPadding(0, dip(6), 0, 0);
+        v.addView(t2);
+        v.setOnClickListener(l);
+        v.setOnTouchListener(new View.OnTouchListener() {
+            @Override public boolean onTouch(View v, MotionEvent e) {
+                if (e.getActionMasked() == MotionEvent.ACTION_UP) pressFeedback(v);
+                return false;
+            }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dip(8);
+        v.setLayoutParams(lp);
+        return v;
+    }
+
+    /** 有悬浮窗权限就显示贴底引导卡片，没有就退回原来的长 Toast */
+    private void showGuideOrToast(String fallback, String title, String row, Intent reJump) {
+        if (!GuideOverlay.show(this, title, row, SAFE_NOTE, reJump)) toastLong(fallback);
     }
 
     /** 权限项：左图标 + 状态文字，右侧「去设置」按钮；无卡片 */
@@ -1740,7 +1899,9 @@ public class ConfigActivity extends Activity {
 
     private void openAccessibility() {
         Prefs.setFlag(this, "waiting_acc", true);
-        toastLong(MiuiPerm.openAccessibilityDetail(this));
+        String fb = MiuiPerm.openAccessibilityDetail(this);
+        showGuideOrToast(fb, "在「已下载的应用」里点「见一面」→ 打开", "见一面 · 无障碍服务",
+                new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
         returnLater(15000);
     }
 
@@ -2021,6 +2182,13 @@ public class ConfigActivity extends Activity {
             tvAcc.setText(auto ? (conn ? "③ 无障碍服务 · 已连接" : "③ 无障碍服务 · 正在连接…")
                     : "③ 无障碍服务 · 未开启");
             tvAcc.setTextColor(auto ? C_GREEN : C_RED);
+        }
+        if (tvOverlayGuide != null) {
+            boolean ok = GuideOverlay.canDraw(this);
+            tvOverlayGuide.setText(ok
+                    ? "✓ 设置页跟随提示已开启（跳到系统设置时，底部会显示引导卡片）"
+                    : "＋ 开启「设置页跟随提示」（可选）：跳到系统设置时显示引导卡片");
+            tvOverlayGuide.setTextColor(ok ? C_GREEN : C_SUB);
         }
 
         if (!(rst && auto)) {
