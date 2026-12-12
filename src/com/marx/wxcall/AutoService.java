@@ -95,6 +95,7 @@ public class AutoService extends AccessibilityService {
     private boolean unmuteDone = false;
     private String target = "";
     private boolean wantSpeaker = false;
+    private long lastFillTry = 0;
 
     // ---------------- 日志 ----------------
 
@@ -640,6 +641,60 @@ public class AutoService extends AccessibilityService {
         }
     }
 
+    /**
+     * 回放时把名字直接写进微信搜索框（兜底，不依赖剪贴板）。
+     * 回放原本靠坐标长按→粘贴，但跳到微信那一下剪贴板可能被系统清掉，名字就没进搜索框。
+     * 检测到搜索页顶部的输入框且内容不是目标名字时，用无障碍 SET_TEXT 直接写入。
+     * 只在屏幕上半部的输入框动手，绝不碰聊天页底部的发消息框。
+     */
+    private void fillSearchBox(AccessibilityNodeInfo root) {
+        if (root == null || target.length() == 0) return;
+        // 节流：1.2 秒内只尝试一次，避免每帧都动搜索框、干扰坐标回放
+        long now = System.currentTimeMillis();
+        if (now - lastFillTry < 1200) return;
+        int h = getResources().getDisplayMetrics().heightPixels;
+        ArrayDeque<AccessibilityNodeInfo> q = new ArrayDeque<AccessibilityNodeInfo>();
+        q.add(root);
+        int guard = 0;
+        while (!q.isEmpty() && guard++ < 800) {
+            AccessibilityNodeInfo n = q.poll();
+            if (n == null) continue;
+            String cls = n.getClassName() == null ? "" : n.getClassName().toString();
+            if (cls.contains("EditText")) {
+                Rect r = new Rect();
+                try { n.getBoundsInScreen(r); } catch (Throwable t) { r.setEmpty(); }
+                // 只处理屏幕上半部的输入框（微信搜索框在顶部），避免误伤聊天输入框
+                if (!r.isEmpty() && r.top >= 0 && r.top < h * 0.45f) {
+                    CharSequence cur = n.getText();
+                    if (cur == null || !target.equals(cur.toString())) {
+                        lastFillTry = now;
+                        Bundle b = new Bundle();
+                        b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, target);
+                        boolean ok;
+                        try {
+                            ok = n.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b);
+                        } catch (Throwable t) {
+                            ok = false;
+                        }
+                        if (ok) {
+                            log("回放兜底：已把「" + target + "」直接写进搜索框（不依赖剪贴板）");
+                        } else {
+                            // 写不进去就刷新剪贴板，让示教脚本自带的「长按→粘贴」兜底
+                            putClip(target);
+                        }
+                    }
+                    return;   // 找到顶部输入框就停，不往下翻
+                }
+            }
+            int cnt = n.getChildCount();
+            for (int i = 0; i < cnt; i++) {
+                AccessibilityNodeInfo ch;
+                try { ch = n.getChild(i); } catch (Throwable t) { ch = null; }
+                if (ch != null) q.add(ch);
+            }
+        }
+    }
+
     private void toastOnUi(final String s) {        handler.post(new Runnable() {
             @Override
             public void run() {
@@ -1010,6 +1065,9 @@ public class AutoService extends AccessibilityService {
                     if (now - stepAt > 10000) abort("回放时前台不是微信（" + pkg + "）");
                     return;
                 }
+                // 兜底：搜索阶段把名字直接写进顶部搜索框，防止剪贴板被清导致搜不到人。
+                // 只在回放前半段尝试，进聊天页后顶部不再有 EditText，不会误伤发消息框。
+                if (playIdx < playSteps.size() - 2) fillSearchBox(root);
                 if (playIdx >= playSteps.size()) {
                     // 最后一步点完后已在下方安排延时切到 S_UNMUTE，这里只等待，不重复切
                     return;

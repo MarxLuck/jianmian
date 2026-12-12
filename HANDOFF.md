@@ -101,9 +101,9 @@ docs/                     # 全部文档与静态主页（见第 1 节）
 
 ## 5. 当前状态（交接节点，最重要）
 
-- **版本**：`versionCode=2 / versionName=1.1`（2026-12-10 按用户确认升级）。
-- **APK**：`dist/JianMian_v1.1.apk`（354.1 KB，已签名，包含教程页品牌 logo 与全部本地改动）。
-- **编译**：最近一次 `build.ps1` 7 步全部通过。
+- **版本**：`versionCode=3 / versionName=1.2`（2026-12-12 按用户确认升级）。
+- **APK**：`dist/JianMian_v1.2.apk`（354 KB / 362,640 字节，已签名，证书指纹与旧版一致）。
+- **编译**：2026-12-12 重新编译签名通过（手动执行 7 步等价流程，因 javac 的过时 API 提示触发 PowerShell `$ErrorActionPreference='Stop'` 中断，非编译错误）。
 - **Git**：分支 `main`，2026-12-10 已把此前滞留的 `22b5fa4`（授权流程简化）与本轮全部改动**一次性提交并推送**到 `origin/main`，同时打了 tag `v1.1`。
 - **工作区**：干净（`dist/`、`keystore.jks` 被 `.gitignore` 排除，不进仓库）。
 

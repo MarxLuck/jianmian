@@ -20,3 +20,6 @@ Thumbs.db
 
 # 本地历史素材（旧图标、旧签名备份），不进公开仓库
 backup-icons/
+
+# Miora 设计源文件（编辑用，网页只需导出的 PNG）
+*.miora

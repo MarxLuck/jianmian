@@ -47,15 +47,21 @@ public class ConfigActivity extends Activity {
 
     private static final int V_PERM = 0, V_LIST = 1, V_DETAIL = 2, V_SET = 3, V_HELP = 4;
     private static final int V_ONBOARD = 5;
+    private static final int V_SET_SUB = 6;   // 设置二级页：自检与诊断
     private static final String KEY_ONBOARD_DONE = "onboard_done";
     private static final String KEY_PERM_SKIPPED = "perm_skipped";  // 跳过授权后允许先进应用看看
     private int view = V_PERM;
     private int tab = 0;
+    // 权限页/引导页是从哪一页进来的：-1 表示首次流程（返回=退出），否则返回到来源页
+    private int permBackTo = -1, onboardBackTo = -1;
+    private LinearLayout permBackBar, onboardBackBar;
+    private View permSkipBtn;
 
     private LinearLayout host, bar;
     private FrameLayout content;
     private ScrollView pPerm, pList, pDetail, pSet, pHelp;
     private ScrollView pOnboard;
+    private ScrollView pSetSub;
     private View[] demoFrames = new View[3];   // 三张独立的演示卡
     private TextView[] demoDots = new TextView[3];
     private FrameLayout demoStage;             // 叠放三帧的容器
@@ -188,6 +194,7 @@ public class ConfigActivity extends Activity {
         pList = buildListPage();
         pDetail = buildDetailPage();
         pSet = buildSettingsPage();
+        pSetSub = buildSubSettingsPage();
         pHelp = buildHelpPage();
 
         content.addView(pOnboard, fullLp());
@@ -195,6 +202,7 @@ public class ConfigActivity extends Activity {
         content.addView(pList, fullLp());
         content.addView(pDetail, fullLp());
         content.addView(pSet, fullLp());
+        content.addView(pSetSub, fullLp());
         content.addView(pHelp, fullLp());
 
         host.addView(buildBar(), new LinearLayout.LayoutParams(
@@ -638,8 +646,17 @@ public class ConfigActivity extends Activity {
     }
 
     private void onTab(int idx) {
-        // 跳过授权的人可以自由翻看；真要拨号时各个动作会再检查权限
+        // 添加联系人必须先开权限；从这里进权限页不锁死，随时能跳过回主页
+        if (!permReady() && idx == 1) {
+            permBackTo = V_LIST;
+            view = V_PERM;
+            showView();
+            toast("开完权限才能添加，也可以跳过先看看");
+            return;
+        }
+        // 没跳过过授权的人，点其它 tab 也先去开权限
         if (!permReady() && !Prefs.flag(this, KEY_PERM_SKIPPED)) {
+            permBackTo = -1;
             view = V_PERM;
             showView();
             toast("先把权限页的 ①③ 开完");
@@ -684,8 +701,16 @@ public class ConfigActivity extends Activity {
         pList.setVisibility(view == V_LIST ? View.VISIBLE : View.GONE);
         pDetail.setVisibility(view == V_DETAIL ? View.VISIBLE : View.GONE);
         pSet.setVisibility(view == V_SET ? View.VISIBLE : View.GONE);
+        pSetSub.setVisibility(view == V_SET_SUB ? View.VISIBLE : View.GONE);
         pHelp.setVisibility(view == V_HELP ? View.VISIBLE : View.GONE);
-        bar.setVisibility(view == V_PERM || view == V_ONBOARD ? View.GONE : View.VISIBLE);
+        bar.setVisibility(view == V_PERM || view == V_ONBOARD || view == V_SET_SUB ? View.GONE : View.VISIBLE);
+        if (permBackBar != null) {
+            permBackBar.setVisibility(view == V_PERM && permBackTo >= 0 ? View.VISIBLE : View.GONE);
+            TextView bt = (TextView) permBackBar.findViewWithTag("back_title");
+            if (bt != null) bt.setText(permBackTo == V_LIST ? "返回主页" : "返回设置");
+        }
+        if (onboardBackBar != null) onboardBackBar.setVisibility(view == V_ONBOARD && onboardBackTo == V_SET ? View.VISIBLE : View.GONE);
+        if (permSkipBtn != null) permSkipBtn.setVisibility(view == V_PERM && permBackTo == V_LIST && !permReady() ? View.VISIBLE : View.GONE);
 
         if (view == V_LIST) refreshList(true);
         if (view == V_DETAIL) refreshDetailState();
@@ -693,7 +718,7 @@ public class ConfigActivity extends Activity {
 
         ScrollView shown = view == V_ONBOARD ? pOnboard : view == V_PERM ? pPerm
                 : view == V_LIST ? pList : view == V_DETAIL ? pDetail
-                : view == V_SET ? pSet : pHelp;
+                : view == V_SET ? pSet : view == V_SET_SUB ? pSetSub : pHelp;
         if (shown != null) {
             shown.setAlpha(0f);
             shown.animate().alpha(1f).setDuration(Ui.D_MID)
@@ -730,6 +755,14 @@ public class ConfigActivity extends Activity {
     private ScrollView buildOnboardPage() {
         ScrollView sv = page();
         LinearLayout root = rootOf(sv);
+
+        // 从设置页「重看新手引导」进来时给返回条；首次进入保持隐藏
+        onboardBackBar = backBar(root, "返回设置", new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                backFromOnboard();
+            }
+        });
+        onboardBackBar.setVisibility(View.GONE);
 
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.HORIZONTAL);
@@ -823,6 +856,7 @@ public class ConfigActivity extends Activity {
                 Prefs.setFlag(ConfigActivity.this, KEY_ONBOARD_DONE, true);
                 Prefs.setFlag(ConfigActivity.this, KEY_PERM_SKIPPED, false);
                 ui.removeCallbacks(demoRunner);
+                permBackTo = -1;   // 正常首次流程，权限页不显示返回条
                 view = V_PERM;
                 showView();
             }
@@ -854,6 +888,14 @@ public class ConfigActivity extends Activity {
     private ScrollView buildPermPage() {
         ScrollView sv = page();
         LinearLayout root = rootOf(sv);
+
+        // 从设置页进来看权限时给一个返回条；首次授权流程没有来源，保持隐藏
+        permBackBar = backBar(root, "返回设置", new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                backFromPerm();
+            }
+        });
+        permBackBar.setVisibility(View.GONE);
 
         // 标题说清这一页要做什么（权限页，不是欢迎页）
         LinearLayout big = new LinearLayout(this);
@@ -941,6 +983,18 @@ public class ConfigActivity extends Activity {
                 toast(permReady() ? "①③ 都齐了" : "还有没开完的，看上面对应的状态");
             }
         }), btnSmallLp());
+
+        // 跳过：从「添加联系人」被引导进来时保留，允许不授权直接回主页
+        permSkipBtn = btn2("先跳过，回主页", "不授权也能继续用，需要时再来开", false,
+                new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        Prefs.setFlag(ConfigActivity.this, KEY_PERM_SKIPPED, true);
+                        permBackTo = -1;
+                        toList();
+                    }
+                });
+        permSkipBtn.setVisibility(View.GONE);
+        root.addView(permSkipBtn, btnSmallLp());
 
         // 可选增强：允许「显示在其他应用上层」后，跳到系统设置页会跟着一张引导卡片
         tvOverlayGuide = text("", F_SUB, C_SUB, false);
@@ -1438,6 +1492,7 @@ public class ConfigActivity extends Activity {
         }
         if (!isAutoOn() || !AutoService.isConnected()) {
             toast("无障碍没连上，先回权限页看看");
+            permBackTo = V_LIST;   // 允许跳过回主页，不锁死
             view = V_PERM;
             showView();
             return;
@@ -1760,6 +1815,25 @@ public class ConfigActivity extends Activity {
 
     // ==================== 设置页 ====================
 
+    /** 二级页顶部的返回条：左箭头 + 标题，整行可点 */
+    private LinearLayout backBar(LinearLayout root, String title, View.OnClickListener back) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dip(S_SM), dip(S_MD), dip(S_SM), dip(S_MD));
+        row.addView(icon(LIcon.BACK, Ui.ICON, C_PRIMARY));
+        TextView t = text(title, F_BODY, C_PRIMARY, true);
+        t.setPadding(dip(S_SM), 0, 0, 0);
+        t.setTag("back_title");
+        row.addView(t);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dip(S_SM);
+        root.addView(row, lp);
+        row.setOnClickListener(back);
+        return row;
+    }
+
     private ScrollView buildSettingsPage() {
         ScrollView sv = page();
         LinearLayout root = rootOf(sv);
@@ -1798,94 +1872,38 @@ public class ConfigActivity extends Activity {
             }
         });
 
-        // ── 分组：自检 ──
-        groupTitle(root, "自检工具");
+        // ── 分组：诊断（收进二级页，一级只留一个入口）──
+        groupTitle(root, "诊断");
 
-        settingRow(root, LIcon.PHONE, "强制回微信首页", "看它能不能干净地退到主界面", true)
-                .setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        if (!AutoService.isConnected()) {
-                            toast("无障碍还没连上，等 2 秒再点");
-                            return;
-                        }
-                        toastLong(AutoService.instance.goWeChatHome());
-                    }
-                });
-
-        settingRow(root, LIcon.SPEAKER, "音量拉满 + 通话时取消静音", "音量立即生效；通话页会自动找静音键点掉", true)
-                .setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        if (!AutoService.isConnected()) {
-                            toast("无障碍还没连上，等 2 秒再点");
-                            return;
-                        }
-                        toastLong(AutoService.instance.audioCheck());
-                    }
-                });
-
-        settingRow(root, LIcon.LOG, "运行日志", "卡住了就看这里，能一键复制", true)
-                .setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        new AlertDialog.Builder(ConfigActivity.this)
-                                .setTitle("运行日志")
-                                .setMessage(AutoService.logText())
-                                .setPositiveButton("关闭", null)
-                                .setNeutralButton("复制全部", new DialogInterface.OnClickListener() {
-                                    @Override
-                                    public void onClick(DialogInterface d, int w) {
-                                        android.content.ClipboardManager cm = (android.content.ClipboardManager)
-                                                getSystemService(CLIPBOARD_SERVICE);
-                                        cm.setPrimaryClip(android.content.ClipData.newPlainText("wxcall", AutoService.logText()));
-                                        toast("日志已复制，粘贴给我就行");
-                                    }
-                                })
-                                .show();
-                    }
-                });
-
-        // 无障碍掉权限诊断：连接/断开事件持久化，进程被杀也能查
-        settingRow(root, LIcon.REFRESH, "无障碍掉线记录", "权限莫名掉了就看这里", true)
+        settingRow(root, LIcon.LOG, "自检与诊断", "回微信首页、音量静音、运行日志、掉线记录", true)
                 .setOnClickListener(new View.OnClickListener() {
                     @Override public void onClick(View v) {
-                        String d = AutoService.diagText(ConfigActivity.this);
-                        String head = "当前：系统设置里" + (isAutoOn() ? "已开启" : "未开启")
-                                + " / 服务" + (AutoService.isConnected() ? "已连接" : "未连接");
-                        new AlertDialog.Builder(ConfigActivity.this)
-                                .setTitle("无障碍掉线记录")
-                                .setMessage(head + "\n\n" + d
-                                        + "\n\n常见原因：覆盖安装 APK 后，系统会把无障碍开关作废（显示「此服务出现故障」），需要关总开关再开回来。")
-                                .setPositiveButton("关闭", null)
-                                .setNeutralButton("去设置", new DialogInterface.OnClickListener() {
-                                    @Override public void onClick(DialogInterface d, int w) {
-                                        openAccessibility();
-                                    }
-                                })
-                                .show();
+                        view = V_SET_SUB;
+                        showView();
                     }
                 });
 
         // ── 分组：其它 ──
         groupTitle(root, "其它");
 
-        settingRow(root, LIcon.LOCK, "回头看权限页", "①③ 没开全的时候会自己跳回去", true)
+        settingRow(root, LIcon.LOCK, "重开权限页", "哪些权限没开、怎么开，都在这里", true)
                 .setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
+                        permBackTo = V_SET;   // 从这里进去的，返回时回到设置页
                         view = V_PERM;
                         showView();
                     }
                 });
 
-        settingRow(root, LIcon.PLAY, "重看新手引导", "再看一遍三步怎么操作", true)
+        settingRow(root, LIcon.PLAY, "重看新手引导", "从设置进来也能返回，不用退出应用", true)
                 .setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
                         ui.removeCallbacks(demoRunner);
                         demoStep = 0;
                         applyDemoFrame();
+                        onboardBackTo = V_SET;
                         view = V_ONBOARD;
                         showView();
                         ui.postDelayed(demoRunner, 1800);
@@ -1917,11 +1935,93 @@ public class ConfigActivity extends Activity {
                     }
                 });
 
-        TextView ver = text("见一面 v1.0", F_SUB, C_SUB, false);
+        TextView ver = text("见一面 v1.2", F_SUB, C_SUB, false);
         ver.setPadding(dip(S_SM), dip(S_LG), 0, 0);
         root.addView(ver);
 
         refreshSpeedLabel();
+        sv.setVisibility(View.GONE);
+        return sv;
+    }
+
+    /** 设置二级页：自检与诊断。从设置页的一级入口进来，顶部可返回 */
+    private ScrollView buildSubSettingsPage() {
+        ScrollView sv = page();
+        LinearLayout root = rootOf(sv);
+
+        backBar(root, "返回设置", new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                view = V_SET;
+                showView();
+            }
+        });
+
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hlp.bottomMargin = dip(S_SM);
+        root.addView(titleRow("自检与诊断", "出问题再点，平时不用动"), hlp);
+
+        settingRow(root, LIcon.PHONE, "强制回微信首页", "看它能不能干净地退到主界面", true)
+                .setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        if (!AutoService.isConnected()) {
+                            toast("无障碍还没连上，等 2 秒再点");
+                            return;
+                        }
+                        toastLong(AutoService.instance.goWeChatHome());
+                    }
+                });
+
+        settingRow(root, LIcon.SPEAKER, "音量拉满 + 通话时取消静音", "音量立即生效；通话页会自动找静音键点掉", true)
+                .setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        if (!AutoService.isConnected()) {
+                            toast("无障碍还没连上，等 2 秒再点");
+                            return;
+                        }
+                        toastLong(AutoService.instance.audioCheck());
+                    }
+                });
+
+        settingRow(root, LIcon.LOG, "运行日志", "卡住了就看这里，能一键复制", true)
+                .setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        new AlertDialog.Builder(ConfigActivity.this)
+                                .setTitle("运行日志")
+                                .setMessage(AutoService.logText())
+                                .setPositiveButton("关闭", null)
+                                .setNeutralButton("复制全部", new DialogInterface.OnClickListener() {
+                                    @Override public void onClick(DialogInterface d, int w) {
+                                        android.content.ClipboardManager cm = (android.content.ClipboardManager)
+                                                getSystemService(CLIPBOARD_SERVICE);
+                                        cm.setPrimaryClip(android.content.ClipData.newPlainText("wxcall", AutoService.logText()));
+                                        toast("日志已复制，粘贴给我就行");
+                                    }
+                                })
+                                .show();
+                    }
+                });
+
+        settingRow(root, LIcon.REFRESH, "无障碍掉线记录", "权限莫名掉了就看这里", true)
+                .setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        String d = AutoService.diagText(ConfigActivity.this);
+                        String head = "当前：系统设置里" + (isAutoOn() ? "已开启" : "未开启")
+                                + " / 服务" + (AutoService.isConnected() ? "已连接" : "未连接");
+                        new AlertDialog.Builder(ConfigActivity.this)
+                                .setTitle("无障碍掉线记录")
+                                .setMessage(head + "\n\n" + d
+                                        + "\n\n常见原因：覆盖安装 APK 后，系统会把无障碍开关作废（显示「此服务出现故障」），需要关总开关再开回来。")
+                                .setPositiveButton("关闭", null)
+                                .setNeutralButton("去设置", new DialogInterface.OnClickListener() {
+                                    @Override public void onClick(DialogInterface d, int w) {
+                                        openAccessibility();
+                                    }
+                                })
+                                .show();
+                    }
+                });
+
         sv.setVisibility(View.GONE);
         return sv;
     }
@@ -2061,7 +2161,7 @@ public class ConfigActivity extends Activity {
         e1.setPadding(dip(S_SM), dip(S_SM), 0, 0);
         root.addView(e1);
 
-        TextView ver = text("见一面 v1.0　不联网、不上传", F_SUB, C_SUB, false);
+        TextView ver = text("见一面 v1.2　不联网、不上传", F_SUB, C_SUB, false);
         ver.setPadding(dip(S_SM), dip(S_XS), 0, 0);
         root.addView(ver);
 
@@ -2073,6 +2173,8 @@ public class ConfigActivity extends Activity {
 
     private void toList() {
         tab = 0;
+        permBackTo = -1;
+        onboardBackTo = -1;
         view = V_LIST;
         showView();
     }
@@ -2569,6 +2671,34 @@ public class ConfigActivity extends Activity {
         }
     }
 
+    /** 权限页返回：从设置进来回设置，从添加进来回主页；首次授权流程仍按退出处理 */
+    private void backFromPerm() {
+        int from = permBackTo;
+        permBackTo = -1;
+        if (from == V_SET) {
+            view = V_SET;
+            tab = 2;
+            showView();
+        } else if (from == V_LIST) {
+            toList();
+        } else {
+            super.onBackPressed();
+        }
+    }
+
+    /** 从设置页重看引导后返回设置页；首次引导仍按退出处理 */
+    private void backFromOnboard() {
+        ui.removeCallbacks(demoRunner);
+        if (onboardBackTo == V_SET) {
+            onboardBackTo = -1;
+            view = V_SET;
+            tab = 2;
+            showView();
+        } else {
+            super.onBackPressed();
+        }
+    }
+
     @Override
     public void onBackPressed() {
         if (view == V_DETAIL) {
@@ -2576,13 +2706,21 @@ public class ConfigActivity extends Activity {
             toList();
             return;
         }
+        if (view == V_SET_SUB) {
+            view = V_SET;
+            showView();
+            return;
+        }
         if (view == V_SET || view == V_HELP) {
             toList();
             return;
         }
-        if (view == V_PERM || view == V_ONBOARD) {
-            // 引导页/权限页按返回直接退出
-            super.onBackPressed();
+        if (view == V_PERM) {
+            backFromPerm();
+            return;
+        }
+        if (view == V_ONBOARD) {
+            backFromOnboard();
             return;
         }
         super.onBackPressed();

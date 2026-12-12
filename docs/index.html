@@ -3,168 +3,373 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>见一面 · 点一下照片，就能给家人打视频电话</title>
+<title>见一面 · 把视频通话，缩成一张照片</title>
 <meta name="description" content="见一面：给家人用的 Android 小工具。年轻人设置一次，老人只需点一下桌面上的照片，就能自动发起微信视频通话。不联网、不上传、无广告。">
 <meta property="og:title" content="见一面 · JianMian">
-<meta property="og:description" content="点一下照片，就能给家人打视频电话。">
+<meta property="og:description" content="把视频通话，缩成一张照片。">
 <meta property="og:image" content="assets/banner.png">
 <style>
   :root{
     --paper:#f7f5f1; --card:#fff; --ink:#24211e; --sub:#8a8f99;
-    --green:#2e9e6b; --green-soft:#e2f2ea; --line:#e6e8e5;
+    --green:#2e9e6b; --green-deep:#268a5c; --green-soft:#e2f2ea; --line:#e6e8e5;
     --coral:#f14c50; --amber:#d69e3e; --radius:18px;
   }
   *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
   body{margin:0;background:var(--paper);color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-    line-height:1.75;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:980px;margin:0 auto;padding:0 24px}
-  a{color:var(--green);text-decoration:none}
+    line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px}
+  a{color:var(--green-deep);text-decoration:none}
   a:hover{text-decoration:underline}
 
-  header{padding:64px 0 40px;text-align:center}
-  header .logo{width:132px;height:132px;border-radius:30px;display:block;margin:0 auto 22px}
-  header h1{font-size:46px;letter-spacing:.06em;margin:0 0 10px;font-weight:800}
-  header .tagline{font-size:19px;color:var(--sub);margin:0 0 24px}
-  .pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-  .pill{font-size:13px;font-weight:700;padding:7px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
-  .pill.coral{color:var(--coral)} .pill.green{color:var(--green);background:var(--green-soft);border-color:transparent}
-  .pill.amber{color:var(--amber)}
-
-  .hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
-  .btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 26px;border-radius:12px;
-    font-weight:700;font-size:15px;border:1px solid transparent}
-  .btn.primary{background:var(--green);color:#fff}
-  .btn.primary:hover{background:#268a5c;text-decoration:none}
+  /* ── 顶部 ── */
+  .hero{padding:72px 0 46px;text-align:center}
+  .hero .logo{width:128px;height:128px;border-radius:30px;display:block;margin:0 auto 26px;
+    box-shadow:0 12px 34px rgba(46,158,107,.16)}
+  .hero h1{font-size:48px;letter-spacing:.08em;margin:0 0 12px;font-weight:800}
+  .slogan{font-size:22px;font-weight:700;margin:0 0 14px;letter-spacing:.02em}
+  .intro{max-width:640px;margin:0 auto 12px;color:var(--sub);font-size:16px}
+  .creed{max-width:640px;margin:0 auto 24px;color:var(--green-deep);font-size:15px;font-weight:700}
+  .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+  .badge{font-size:12px;font-weight:700;padding:4px 11px;border-radius:6px;background:#e9eae7;color:#5b6169}
+  .badge.green{background:var(--green);color:#fff}
+  .badge.soft{background:var(--green-soft);color:var(--green-deep)}
+  .badge.coral{background:#fdecec;color:#c73c40}
+  .jump{font-size:14px;color:var(--sub);margin-bottom:28px}
+  .jump a{margin:0 9px;white-space:nowrap}
+  .hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 30px;border-radius:12px;
+    font-weight:700;font-size:16px;border:1px solid transparent;transition:.16s}
+  .btn.primary{background:var(--green);color:#fff;box-shadow:0 6px 18px rgba(46,158,107,.22)}
+  .btn.primary:hover{background:var(--green-deep);text-decoration:none;transform:translateY(-1px)}
   .btn.ghost{background:var(--card);border-color:var(--line);color:var(--ink)}
   .btn.ghost:hover{text-decoration:none;border-color:var(--green)}
 
-  section{margin:0 0 72px}
-  h2{font-size:27px;margin:0 0 8px;letter-spacing:.02em}
-  h2 .num{color:var(--green);font-size:15px;vertical-align:middle;margin-right:10px;font-weight:700}
-  .lead{color:var(--sub);margin:0 0 26px;font-size:15px}
+  /* ── 正文 ── */
+  main{padding-bottom:20px}
+  .ai-note{background:var(--green-soft);border:1px solid #cfe8db;border-radius:14px;
+    padding:14px 22px;font-size:14px;text-align:center;margin:0 0 58px;color:#256b4d}
+  .ai-note strong{color:var(--green-deep)}
 
-  .flow{width:100%;border-radius:var(--radius);display:block;background:var(--card)}
+  section{margin:0 0 78px;scroll-margin-top:20px}
+  .sec-h{position:relative;padding-left:20px;margin-bottom:12px}
+  .sec-h:before{content:"";position:absolute;left:0;top:.34em;width:5px;height:1.1em;
+    background:var(--green);border-radius:3px}
+  .sec-h h2{font-size:27px;margin:0;letter-spacing:.01em;font-weight:800;line-height:1.45}
+  .lead{color:var(--sub);margin:0 0 24px;font-size:16px}
+
+  .shot{width:100%;border-radius:var(--radius);display:block;background:var(--card);
+    border:1px solid var(--line);box-shadow:0 10px 30px rgba(36,33,30,.06)}
+  /* 竖屏截图与要点并排：竖图铺满整宽会把页面拉得过长 */
+  .split{display:flex;gap:28px;align-items:center;margin-top:6px}
+  .split .shot{flex:0 0 300px;width:300px;margin:0}
+  .split .points{flex:1;margin:0}
+  /* 加粗小标题单独一行，说明另起一行；加大段间距让文字块更舒展 */
+  .split .points li{padding:18px 0 20px 26px}
+  .split .points li:first-child{padding-top:18px}
+  .split .points li strong{display:block;font-size:15px;line-height:1.45;margin-bottom:3px}
+  .split .points li span{display:block;color:var(--sub);font-size:14px;line-height:1.65}
+  .split .points li:before{top:0.55em}
+
+  .points{list-style:none;padding:0;margin:24px 0 0}
+  .points li{position:relative;padding:9px 0 9px 26px;border-bottom:1px solid var(--line);font-size:15px}
+  .points li:last-child{border-bottom:none}
+  .points li:before{content:"";position:absolute;left:4px;top:1.05em;width:8px;height:8px;
+    border-radius:50%;background:var(--green-soft);border:2px solid var(--green)}
+  .points strong{font-weight:800}
+  .tip{color:var(--sub);font-size:14px}
 
   .screens{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-  .screen{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;text-align:center}
+  .screen{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:12px 12px 16px;text-align:center}
   .screen img{width:100%;border-radius:12px;display:block}
-  .screen p{margin:12px 0 0;font-size:13px;font-weight:700}
-  .screen span{display:block;font-size:12px;color:var(--sub);font-weight:400;margin-top:2px}
+  .screen b{display:block;margin:12px 0 2px;font-size:15px}
+  .screen span{display:block;font-size:13px;color:var(--sub);line-height:1.5;padding:0 4px}
 
-  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
-  .card .ic{width:34px;height:34px;border-radius:10px;background:var(--green-soft);color:var(--green);
-    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;margin-bottom:14px}
-  .card h3{margin:0 0 8px;font-size:16px}
-  .card p{margin:0;color:var(--sub);font-size:14px}
+  .flowcode{background:#282d2a;color:#e7efe9;border-radius:var(--radius);padding:22px 26px;
+    font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+    font-size:13px;line-height:1.85;overflow-x:auto;margin:0 0 22px}
+  .flowcode .k{color:#8fd9b3}
 
-  .themes{width:100%;border-radius:var(--radius);display:block;background:var(--card);border:1px solid var(--line)}
-  .note{background:#fdf6ec;border-left:4px solid var(--amber);padding:16px 20px;border-radius:0 12px 12px 0;
-    font-size:14px;margin-top:22px}
+  .note{background:#fdf6ec;border-left:4px solid var(--amber);padding:16px 20px;
+    border-radius:0 12px 12px 0;font-size:15px;margin-top:22px}
   .note strong{color:#a8761f}
-  .ai-note{background:var(--green-soft);border:1px solid #cfe8db;border-radius:14px;
-    padding:16px 22px;font-size:14px;text-align:center;margin:0 0 56px;color:#256b4d}
-  .ai-note strong{color:var(--green)}
 
-  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--radius);overflow:hidden;font-size:14px}
-  th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line)}
-  th{background:#faf9f6;font-weight:700}
+  .facts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:8px}
+  .fact{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .fact b{display:block;font-size:15px;margin-bottom:4px}
+  .fact span{font-size:14px;color:var(--sub)}
+
+  .guide{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:16px 20px;margin-top:14px}
+  .guide h3{margin:0 0 8px;font-size:16px}
+  .guide h3 small{font-weight:400;color:var(--sub);font-size:13px;margin-left:8px}
+  .guide ol{margin:0;padding-left:20px;font-size:14px}
+  .guide ol li{margin:3px 0}
+  .guide a{font-weight:700;font-size:14px;display:inline-block;margin-top:10px}
+  .thirdparty{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+  .tp{background:var(--green-soft);border:1px solid #cfe8db;border-radius:14px;padding:18px 20px}
+  .tp h3{margin:0 0 6px;font-size:16px;color:#256b4d}
+  .tp p{margin:0;font-size:14px;color:#256b4d}
+  .tp a{font-weight:700;font-size:14px;display:inline-block;margin-top:10px}
+
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--radius);
+    overflow:hidden;font-size:15px}
+  th,td{padding:14px 18px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:#faf9f6;font-weight:800;width:22%}
   tr:last-child td{border-bottom:none}
   code{background:#f2f1ed;padding:2px 7px;border-radius:6px;font-size:13px}
 
-  footer{border-top:1px solid var(--line);padding:32px 0 56px;color:var(--sub);font-size:13px;text-align:center}
+  .disclaimer{background:#fbf3f3;border:1px solid #f3dede;border-radius:14px;
+    padding:18px 22px;font-size:14px;color:#7a4b4b}
+
+  footer{border-top:1px solid var(--line);padding:32px 0 60px;color:var(--sub);
+    font-size:13px;text-align:center}
   footer a{color:var(--sub)}
+
   @media(max-width:760px){
-    header{padding:44px 0 30px} header h1{font-size:34px}
-    .screens{grid-template-columns:repeat(2,1fr)} .cards{grid-template-columns:1fr}
+    .hero{padding:52px 0 36px} .hero h1{font-size:36px} .slogan{font-size:19px}
+    .intro{font-size:15px} .jump a{margin:0 6px}
+    .screens{grid-template-columns:repeat(2,1fr)} .facts{grid-template-columns:1fr}
+    .thirdparty{grid-template-columns:1fr}
+    .split{flex-direction:column;gap:6px;align-items:stretch}
+    .split .shot{flex:auto;width:100%;max-width:420px;margin:0 auto}
+    .split .points{margin-top:14px}
+    .sec-h h2{font-size:23px} th{width:30%}
   }
 </style>
 </head>
 <body>
 
-<header class="wrap">
+<header class="hero wrap">
   <img class="logo" src="assets/icon.png" alt="见一面图标">
   <h1>见一面</h1>
-  <p class="tagline">点一下照片，就能给家人打视频电话</p>
-  <div class="pills">
-    <span class="pill coral">非官方</span>
-    <span class="pill green">不联网</span>
-    <span class="pill amber">家庭自用</span>
+  <p class="slogan">把视频通话，缩成一张照片。</p>
+  <p class="intro">给家人用的 Android 小工具。年轻人设置一次，之后老人只要在桌面上点一下亲人的照片，手机就自动打开微信、找到这个人、发起视频通话。</p>
+  <p class="creed">图标是两个人见面时拥抱、脸贴着脸——因为「见一面」，见的本来就是人。</p>
+  <div class="badges">
+    <span class="badge green">v1.2</span>
+    <span class="badge soft">Android 8.0+</span>
+    <span class="badge">不联网</span>
+    <span class="badge">无 Gradle</span>
+    <span class="badge">Unlicense</span>
+    <span class="badge coral">非官方</span>
   </div>
+  <nav class="jump">
+    <a href="#use">怎么用</a>· <a href="#ui">界面</a>· <a href="#brand">按牌子抄</a>·
+    <a href="#how">原理</a>· <a href="#privacy">隐私</a>· <a href="#download">下载</a>·
+    <a href="#remote">远程帮老人</a>
+  </nav>
   <div class="hero-actions">
-    <a class="btn primary" id="dl" href="https://github.com">下载 v1.1 APK</a>
-    <a class="btn ghost" id="repo" href="https://github.com">查看源码</a>
+    <a class="btn primary" id="dl" href="https://github.com/MarxLuck/jianmian/releases/latest">下载 v1.2 APK</a>
+    <a class="btn ghost" id="repo" href="https://github.com/MarxLuck/jianmian">查看源码</a>
   </div>
 </header>
 
 <main class="wrap">
 
   <div class="ai-note">
-    <strong>AI 生成声明</strong> · 本项目的全部代码、界面、图标、文档与网页均由 AI 完成，人只负责提出需求与做决定。代码按原样开放，欢迎审阅、复用与改进。
+    <strong>AI 生成声明</strong> · 本项目的代码、界面、图标、文档与网页均由 AI 完成，人只负责提出需求与做决定。代码按原样开放，欢迎审阅、复用与改进。
   </div>
 
-  <section>
-    <h2><span class="num">01</span>怎么用</h2>
-    <p class="lead">年轻人先设置一次，之后老人只需要点桌面上的那张照片。</p>
-    <img class="flow" src="assets/flow.png" alt="三步流程：点桌面照片 → 自动找到人 → 视频接通">
+  <section id="use">
+    <div class="sec-h"><h2>教老人打视频，不用再教第二遍</h2></div>
+    <p class="lead">只教给应用一遍，之后桌面上点一张脸，剩下的它来做。</p>
+    <img class="shot" src="assets/flow.png" alt="三步流程：点桌面照片 → 自动找到人 → 视频接通">
+    <ul class="points">
+      <li><strong>年轻人设置一次</strong>：添加亲人的照片、填好微信备注名、录一遍怎么点到视频通话。</li>
+      <li><strong>老人只点一下</strong>：桌面小组件或大图卡，点哪张就打给谁，不用记步骤。</li>
+      <li><strong>接通后自动调好</strong>：音量拉满，并尽力把静音点掉——只在按钮明确写着静音含义时才点。</li>
+    </ul>
   </section>
 
-  <section>
-    <h2><span class="num">02</span>界面一览</h2>
-    <p class="lead">引导页、应用页、权限页、六品牌图文教程、设置页与桌面小组件。</p>
+  <section id="ui">
+    <div class="sec-h"><h2>打开应用，一屏就能看明白</h2></div>
+    <p class="lead">引导页、应用页、权限页、品牌教程、设置页和桌面组件，六张图看完整个应用。</p>
     <div class="screens">
-      <div class="screen"><img src="assets/screens/onboard.png" alt="引导页"><p>引导页</p><span>先看演示，也能跳过</span></div>
-      <div class="screen"><img src="assets/screens/list.png" alt="应用页"><p>应用页</p><span>一人一张大图卡</span></div>
-      <div class="screen"><img src="assets/screens/perm.png" alt="权限页"><p>权限页</p><span>做完一项亮一项</span></div>
-      <div class="screen"><img src="assets/screens/help.png" alt="品牌教程"><p>品牌教程</p><span>底部固定品牌标识</span></div>
-      <div class="screen"><img src="assets/screens/settings.png" alt="设置页"><p>设置页</p><span>含无障碍掉线记录</span></div>
-      <div class="screen"><img src="assets/screens/widget.png" alt="桌面小组件"><p>桌面组件</p><span>点一下就拨</span></div>
+      <div class="screen"><img src="assets/screens/onboard.png" alt="引导页"><b>引导页</b><span>先看三步演示，也能直接跳过</span></div>
+      <div class="screen"><img src="assets/screens/list.png" alt="应用页"><b>应用页</b><span>一人一张大图卡，点卡片就拨</span></div>
+      <div class="screen"><img src="assets/screens/perm.png" alt="权限页"><b>权限页</b><span>做完一项亮一项，先讲用途再跳页</span></div>
+      <div class="screen"><img src="assets/screens/help.png" alt="品牌教程"><b>品牌教程</b><span>六个牌子各一页，底部固定品牌标识</span></div>
+      <div class="screen"><img src="assets/screens/settings.png" alt="设置页"><b>设置页</b><span>含无障碍掉线记录，分组清晰</span></div>
+      <div class="screen"><img src="assets/screens/widget.png" alt="桌面小组件"><b>桌面组件</b><span>2×2 起，点一下直接拨号</span></div>
     </div>
   </section>
 
-  <section>
-    <h2><span class="num">03</span>它是什么</h2>
-    <p class="lead">一个不联网、不上传、无广告的本地小工具。</p>
-    <div class="cards">
-      <div class="card"><div class="ic">✓</div><h3>示教录制</h3><p>你手动演示一遍怎么点到视频通话，应用记下坐标，之后按同样位置回放。</p></div>
-      <div class="card"><div class="ic">◉</div><h3>完全离线</h3><p>没有 INTERNET 权限，照片、名字、示教脚本只存在本机，不含任何统计或广告 SDK。</p></div>
-      <div class="card"><div class="ic">＋</div><h3>桌面直达</h3><p>小组件不经 Activity，点一下直接启动拨号；接通后免提与音量自动调好。</p></div>
-      <div class="card"><div class="ic">☰</div><h3>按牌子抄权限</h3><p>小米、vivo、荣耀/华为、OPPO、三星、其他各一页图文教程，只写「去哪、点哪个」，底部还固定着这家的标识。</p></div>
-      <div class="card"><div class="ic">◔</div><h3>掉线诊断</h3><p>无障碍被系统作废、覆盖安装后失效这类事，连接与断开都记在本机，设置页能翻到是哪一步掉的。</p></div>
-      <div class="card"><div class="ic">♪</div><h3>尽力取消静音</h3><p>通话页会尝试点微信自己的静音键，只在按钮明确写着静音含义时才点，读不到就跳过——不保证一定生效。</p></div>
+  <section id="brand">
+    <div class="sec-h"><h2>按你手机的牌子，照着抄一遍</h2></div>
+    <p class="lead">各家系统的权限入口名字都不一样。教程按品牌分了六页，只写「去哪、点哪个」，不写原理。</p>
+    <div class="split">
+      <img class="shot" src="assets/screens/help.png" alt="六品牌图文教程，页面底部固定该品牌标识">
+      <ul class="points">
+        <li><strong>小米/澎湃、vivo/iQOO、荣耀/华为、OPPO/一加、三星、其他</strong><span>每页底部固定着这一家的官方标识，翻到哪页看哪家。</span></li>
+        <li><strong>「允许受限制的设置」是所有品牌都会遇到的一步</strong><span>Android 13+ 侧载安装的应用，无障碍开关会被系统锁灰，先在应用详情页的「⋮」里放行。</span></li>
+        <li><strong>找不到路径就搜</strong><span>在设置顶部搜「无障碍」或「受限」，比赌具体菜单名可靠。</span></li>
+      </ul>
     </div>
-    <div class="note"><strong>已知限制：</strong>坐标回放天生脆弱——换手机、改分辨率或字体、微信大版本更新后都要重新示教。这是原理决定的，不是 bug。</div>
   </section>
 
-  <section>
-    <h2><span class="num">04</span>四套图标主题</h2>
-    <p class="lead">两版结构 × 两版配色，都随源码提供；当前默认是「纸底 · 纯净版」。</p>
-    <img class="themes" src="assets/themes.png" alt="四套图标主题对比">
+  <section id="perm">
+    <div class="sec-h"><h2>权限开没开，一眼就看得见</h2></div>
+    <p class="lead">能弹窗解决的绝不跳设置页；必须手动开的，先讲清用途，再一键直达。</p>
+    <div class="split">
+      <img class="shot" src="assets/screens/perm.png" alt="权限引导页，未获取为白色、已获取为绿色">
+      <ul class="points">
+        <li><strong>没获取是白色，获取后是绿色</strong><span>做完一项亮一项，进度一眼可见。</span></li>
+        <li><strong>桌面快捷方式一步到位</strong><span>点一下直接弹系统确认框，点「添加」即可，不用进设置页翻菜单。</span></li>
+        <li><strong>系统设置页还有一张跟随卡（可选）</strong><span>开启「显示在其他应用上层」后，跳到系统页时底部会常驻一张引导卡，指名点哪个开关；没授权就自动降级成长提示。</span></li>
+      </ul>
+    </div>
   </section>
 
-  <section>
-    <h2><span class="num">05</span>基本信息</h2>
+  <section id="widget">
+    <div class="sec-h"><h2>桌面上放张照片，点一下就拨</h2></div>
+    <p class="lead">小组件不经过 Activity，所以不需要「后台弹出界面」权限，点击直接启动拨号。</p>
+    <div class="split">
+      <img class="shot" src="assets/screens/widget.png" alt="桌面小组件，点一下直接启动拨号">
+      <ul class="points">
+        <li><strong>一个组件绑定一个人</strong><span>想打给谁就放谁的组件，放多张就是多个亲人。</span></li>
+        <li><strong>从详情页「放到桌面」</strong><span>系统弹确认框，点「添加」即可。</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="sec-h"><h2>微信不留接口，就手把手教它一遍</h2></div>
+    <p class="lead">微信没有开放「发起视频通话」的 API。这个应用走的是示教录制 + 坐标回放：你手动演示一次，它记下每步点在哪，之后照着点。</p>
+    <div class="flowcode"><span class="k">点桌面照片 / 小组件</span>
+      │
+      ▼
+PendingIntent → AutoService（无障碍服务，不经 Activity）
+      │
+      ▼
+1. 记录基准 → 拉起微信（可清栈，保证从首页开始）
+2. 按脚本逐步点击 tap(x, y, delay)
+     ├─ 悬浮层临时可穿透 → 注入手势 → 恢复
+     ├─ 每步补发一次，回声保护防自吞
+     └─ 组合步压缩间隔，通话键不被等待拖慢
+3. 到通话页前关掉系统静音、把音量拉满
+4. 约 12~15 秒后把本应用拉回前台</div>
+    <ul class="points">
+      <li><strong>换手机、换分辨率、微信大版本更新后，都要重示教一次。</strong>这是坐标回放的原理决定的，不是 bug。</li>
+      <li><strong>不读屏猜控件</strong>：近版本微信的节点树基本读不到内容，按文字找控件实测不可行，所以改用坐标。</li>
+      <li><strong>覆盖安装后无障碍常被系统作废</strong>：关总开关 → 退出重进 → 重开；不行就强制停止，再不行卸载重装（数据会丢）。</li>
+    </ul>
+  </section>
+
+  <section id="diag">
+    <div class="sec-h"><h2>权限掉了、静音没消，都记下来了</h2></div>
+    <p class="lead">「刚刚还能用，再点就没权限了」这种事，现在能查到是哪一步掉的。</p>
+    <div class="split">
+      <img class="shot" src="assets/screens/settings.png" alt="设置页含无障碍掉线记录">
+      <ul class="points">
+        <li><strong>无障碍掉线记录</strong><span>连接、断开、覆盖安装事件写进本机，设置页能看到时间戳与当前状态。</span></li>
+        <li><strong>开关状态精确比对</strong><span>按 ComponentName 判断，不再被同名服务骗过去。</span></li>
+        <li><strong>静音只在明确时点</strong><span>微信通话页的静音键只在文字写着静音含义、或按钮处于选中态时才点；读不到就跳过，绝不盲点挂断或摄像头。</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="sec-h"><h2>它不联网，也不认识你</h2></div>
+    <p class="lead">没有 INTERNET 权限，没有统计或广告 SDK。数据只留在这台手机上。</p>
+    <div class="facts">
+      <div class="fact"><b>不联网</b><span>无 INTERNET 权限，不上传、不上报任何数据。</span></div>
+      <div class="fact"><b>照片不上传</b><span>选头像走系统相册返回副本，居中裁方后只存本机。</span></div>
+      <div class="fact"><b>备注与坐标留本机</b><span>名字、示教脚本、开关都写在 SharedPreferences。</span></div>
+      <div class="fact"><b>不采集屏幕</b><span>只判断微信是否在前台这类自身状态，不读取屏幕内容。</span></div>
+    </div>
+    <div class="note"><strong>已知限制：</strong>坐标回放天生脆弱——换手机、改分辨率、改字体大小、系统深色模式导致布局位移，或微信大版本更新后都要重新示教。同一台手机上很稳，跨机型基本要重录。</div>
+  </section>
+
+  <section id="download">
+    <div class="sec-h"><h2>下载安装</h2></div>
+    <p class="lead">Android 8.0 及以上。同一把签名证书，覆盖安装不会丢配置。</p>
     <table>
-      <tr><th>版本</th><td>1.1（versionCode 2）</td></tr>
-      <tr><th>下载</th><td><a href="https://github.com/MarxLuck/jianmian/releases/latest">JianMian_v1.1.apk</a> · 约 354 KB · 签名证书不变，可覆盖安装</td></tr>
-      <tr><th>系统要求</th><td>Android 8.0 及以上</td></tr>
-      <tr><th>技术栈</th><td>Java + Android SDK，无 Gradle、无第三方依赖</td></tr>
-      <tr><th>开源协议</th><td>Unlicense（公有领域，无需署名）</td></tr>
-      <tr><th>隐私</th><td><a href="PRIVACY.md">隐私政策</a> · 不联网、不收集、不上传</td></tr>
-      <tr><th>文档</th><td><a href="PERMISSIONS.md">权限说明</a> · <a href="HOW-IT-WORKS.md">实现原理</a> · <a href="CHANGELOG.md">更新记录</a></td></tr>
+      <tr><th>版本</th><td>v1.2（versionCode 3），约 354 KB</td></tr>
+      <tr><th>下载</th><td><a href="https://github.com/MarxLuck/jianmian/releases/latest">GitHub Releases</a> · <code>JianMian_v1.2.apk</code></td></tr>
+      <tr><th>安装</th><td>下载 APK 直接安装；系统提示「允许安装未知来源应用」时放行即可</td></tr>
+      <tr><th>文档</th><td><a href="PRIVACY.md">隐私政策</a> · <a href="PERMISSIONS.md">权限说明</a> · <a href="HOW-IT-WORKS.md">实现原理</a> · <a href="CHANGELOG.md">更新记录</a></td></tr>
     </table>
   </section>
 
-  <section>
-    <h2><span class="num">06</span>免责声明</h2>
-    <p class="lead" style="margin:0">本项目为<strong>非官方</strong>项目，与腾讯公司无关，「微信」为腾讯的商标。微信未开放发起视频通话的 API，本应用通过无障碍服务模拟用户点击，可能违反微信用户协议并触发账号风控，风险由使用者自行承担。仅供家庭自用与 Android 自动化技术学习，请勿用于骚扰、监控或任何未经对方同意的场景。</p>
+  <section id="remote">
+    <div class="sec-h"><h2>不在身边时，怎么帮老人弄手机</h2></div>
+    <p class="lead">这是一条顺手的生活技巧，和「见一面」无关。本应用的权限和示教还是当场一次设好最省事，不用远程；远程是用来解决日常其它手机问题的——字体太小、图标找不到、广告关不掉，电话里说不清，看一眼屏幕就能指。</p>
+    <p class="tip">各家都<strong>免费</strong>，但<strong>只认自家品牌，跨品牌用不了</strong>；按你和老人的手机品牌对号入座。</p>
+    <div class="guide">
+      <h3>华为 · 畅连<small>华为之间，EMUI 10.1+ / HarmonyOS 2+</small></h3>
+      <ol><li>打开「畅连」App，在联系人里发起视频通话；</li><li>通话中点「更多 → 共享屏幕」，对方同意后即可看到他的屏幕（可涂鸦标注）；</li><li>部分版本有「邀请操控」，可进一步直接操作。</li></ol>
+      <a href="https://consumer.huawei.com/cn/support/content/zh-cn15921744/" target="_blank" rel="noopener">→ 华为官方教程 ↗</a>
+    </div>
+    <div class="guide">
+      <h3>荣耀 · 远程协助<small>荣耀之间，MagicOS 8+</small></h3>
+      <ol><li>双方打开「远程协助」App（或 设置 → 更多连接 → 远程协助）；</li><li>协助方输对方手机号发起邀请，对方接听；</li><li>连上后可申请控制权、语音通话、屏幕涂鸦。</li></ol>
+      <a href="https://iknow-dl.service.hihonor.com/ctkbfm/applet/simulator/zh-cn15909918/index.html" target="_blank" rel="noopener">→ 荣耀官方教程 ↗</a>
+    </div>
+    <div class="guide">
+      <h3>OPPO / 一加 / realme · 屏幕共享<small>三家互通，ColorOS 11+ / realme UI 4+，需登录 HeyTap 账号</small></h3>
+      <ol><li>设置 → 连接与共享 → 屏幕共享；</li><li>点「共享我的屏幕 / 观看他人屏幕」，输对方手机号发邀请；</li><li>对方接受后，在共享面板开「授权对方控制」即可操作。</li></ol>
+      <a href="https://support.oppo.com/cn/answer/?aid=SI2105708" target="_blank" rel="noopener">→ OPPO 官方教程 ↗</a>
+    </div>
+    <div class="guide">
+      <h3>vivo / iQOO · 远程协助<small>vivo/iQOO 之间，OriginOS 3+</small></h3>
+      <ol><li>设置 → 快捷与辅助 → 远程协助；</li><li>输对方手机号，或让对方点「需要帮助」拿操作码；</li><li>对方同意后即可操作屏幕，还能语音和标注。</li></ol>
+      <a href="https://accessibility.vivo.com/detail/remote" target="_blank" rel="noopener">→ vivo 官方教程 ↗</a>
+    </div>
+    <div class="guide">
+      <h3>苹果 iPhone · FaceTime 远程控制<small>Apple 之间，iOS 18+</small></h3>
+      <ol><li>和对方进行一对一 FaceTime 通话（须互为联系人）；</li><li>点「共享 → 共享我的屏幕」；</li><li>控制方点「远程控制」，对方点「允许」后即可操作。</li></ol>
+      <a href="https://support.apple.com/zh-cn/guide/iphone/iph5d70f34a3/ios" target="_blank" rel="noopener">→ Apple 官方教程 ↗</a>
+    </div>
+    <div class="guide">
+      <h3>三星 · 暂无官方方案<small>异地家人互助用不上</small></h3>
+      <p class="tip">自带的 Smart Tutor 是客服远程协助（要打三星客服拿 PIN），不是家人互助。建议用下面的第三方远控。</p>
+    </div>
+    <div class="guide">
+      <h3>小米 / 红米 · 家人守护<small>澎湃 OS / MIUI，双方登录小米账号</small></h3>
+      <ol><li>双方手机「设置 → 小米账号 → 家人服务」，组织者点「开启家人服务」并邀请老人加入；</li><li>可查看实时位置、设安全围栏，看应用使用时长并设限制；</li><li>还能远程卸载风险应用、拦截骚扰电话与诈骗短信。</li></ol>
+      <p class="tip">管的是「安全与状态」，<strong>不能远程操控屏幕</strong>；要替老人点手机，仍用下面的第三方远控。另：「小米通话」已于 2025-12-03 停服，妙享桌面只支持近场。</p>
+      <a href="https://account.xiaomi.com/helpcenter/faq/zh_CN/04.other/05.family/faq-2" target="_blank" rel="noopener">→ 小米官方教程 ↗</a>
+    </div>
+
+    <h3 style="font-size:18px;margin:28px 0 0">跨品牌 / 三星 / 小米异地：用第三方远控</h3>
+    <p class="tip">都是国产大厂，本地化好、信任度高。跨品牌或父母用小米又不在身边时用。只是「看着屏幕、用语音教老人自己点」，三家免费版都够；要「直接替他操作手机」，UU远程和向日葵免费就能控安卓，ToDesk 才需要付费。</p>
+    <div class="thirdparty">
+      <div class="tp">
+        <h3>网易 UU远程 · 推荐</h3>
+        <p>网易出品，基础远控免费、不限次不限时、无广告；安卓被控免 root，支持手机互控和无人值守，同账号设备列表点一下就连。</p>
+        <a href="https://uuyc.163.com" target="_blank" rel="noopener">→ UU远程官网 ↗</a>
+      </div>
+      <div class="tp">
+        <h3>向日葵 · 贝锐</h3>
+        <p>老牌国产远控，免费版不限时长、可绑 100 台设备，安卓被控免 root，信任度和本地化都够。</p>
+        <a href="https://sunlogin.oray.com" target="_blank" rel="noopener">→ 向日葵官网 ↗</a>
+      </div>
+      <div class="tp">
+        <h3>ToDesk</h3>
+        <p>免费版能远程看屏 + 语音，口头教够用；要替老人操作手机需买「免Root控制安卓」插件（约 ¥25/月）或专业版（¥158/年含 1 台）。</p>
+        <a href="https://www.todesk.com" target="_blank" rel="noopener">→ ToDesk 官网 ↗</a>
+      </div>
+    </div>
+
+    <div class="disclaimer" style="margin-top:22px">
+      <strong>安全提醒：</strong>远程协助权限很高，只连家人、只从官方应用商店下载；协助时全程可见、随时能断开，不要把连接码给陌生人。
+    </div>
+  </section>
+
+  <section id="disclaimer">
+    <div class="sec-h"><h2>免责声明</h2></div>
+    <div class="disclaimer">
+      本项目为<strong>非官方</strong>项目，与腾讯公司无关，「微信」为腾讯的商标。微信未开放发起视频通话的 API，本应用通过无障碍服务模拟用户点击，可能违反微信用户协议并触发账号风控，风险由使用者自行承担。仅供家庭自用与 Android 自动化技术学习，请勿用于骚扰、监控或任何未经对方同意的场景。
+    </div>
   </section>
 
 </main>
 
 <footer>
-  <div class="wrap">见一面 v1.1 · Unlicense · <a id="foot" href="https://github.com">GitHub</a> · 不联网、不上传</div>
+  <div class="wrap">见一面 v1.2 · Unlicense · <a id="foot" href="https://github.com/MarxLuck/jianmian">MarxLuck/jianmian</a> · 不联网、不上传</div>
 </footer>
 
 <script>
@@ -179,7 +384,7 @@
   document.getElementById('repo').href = base;
   document.getElementById('foot').href = base;
   document.getElementById('foot').textContent = user + '/' + repo;
-  document.getElementById('dl').href = base + '/releases/tag/v1.1';
+  document.getElementById('dl').href = base + '/releases/tag/v1.2';
 })();
 </script>
 
