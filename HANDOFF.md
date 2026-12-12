@@ -1,6 +1,6 @@
 # 见一面（wechat-one-tap-video）· 项目交接文档
 
-> 供接手的 AI / 开发者快速接盘。写于版本仍为 `1.0`、大量改动**尚未提交推送**的节点。
+> 供接手的 AI / 开发者快速接盘。初写于版本仍为 `1.0`、大量改动**尚未提交推送**的节点；**当前状态以第 5 节为准（已发布 v1.2）**。
 > 交接当时请**先读第 0 节的硬约束**，再动任何代码。
 
 ---
@@ -10,6 +10,7 @@
 1. **推送与版本号由用户拍板（已于 2026-12-10 完成 1.1 上线）。**
    用户的节奏是："等确认完之后我会告诉你更新版本号了，你再往 GitHub 上推。"
    2026-12-10 用户验收通过并给出 1.1，已升 `versionCode=2 / versionName=1.1`、提交并推送 `main` + tag `v1.1`。
+   2026-12-12 用户确认 1.2，已升 `versionCode=3 / versionName=1.2`、提交 `82d0411` 推送 `main` + tag `v1.2`，建 Release 并上传 APK。
    **下一轮起重新回到这条规矩**：没拿到用户明确的新版本号之前，不要 commit / push / 升版本。
 
 2. **应用内主色是绿色，不做黑色按钮、不改色号、不做大改版。**
@@ -37,7 +38,7 @@
 | 静态展示页 | `<根>/docs/index.html` |
 | Release 指引 | `<根>/docs/GITHUB-RELEASE.md`、`RELEASE.md`、`PUSH.md` |
 | 更新记录 | `<根>/docs/CHANGELOG.md` |
-| 当前 APK | `<根>\dist\JianMian_v1.0.apk`（190,039 字节，已签名） |
+| 当前 APK | `<根>\dist\JianMian_v1.2.apk`（362,640 字节，已签名，SHA-256 `72F3FCE8…B2C8`） |
 | 审计文档（仓库外） | `C:\Users\marx\WorkBuddy\2026-12-09-13-56-58\AUDIT-P0.md`、`AUDIT-P1.md` |
 | 工作日志（仓库外） | `C:\Users\marx\WorkBuddy\2026-12-09-13-56-58\.workbuddy\memory\2026-12-10.md`（记录每轮改动细节，强烈建议接手前通读） |
 
@@ -104,7 +105,8 @@ docs/                     # 全部文档与静态主页（见第 1 节）
 - **版本**：`versionCode=3 / versionName=1.2`（2026-12-12 按用户确认升级）。
 - **APK**：`dist/JianMian_v1.2.apk`（354 KB / 362,640 字节，已签名，证书指纹与旧版一致）。
 - **编译**：2026-12-12 重新编译签名通过（手动执行 7 步等价流程，因 javac 的过时 API 提示触发 PowerShell `$ErrorActionPreference='Stop'` 中断，非编译错误）。
-- **Git**：分支 `main`，2026-12-10 已把此前滞留的 `22b5fa4`（授权流程简化）与本轮全部改动**一次性提交并推送**到 `origin/main`，同时打了 tag `v1.1`。
+- **Git**：分支 `main`，提交 `82d0411` 已推送 `origin/main`，tag `v1.2` 已推送；工作区干净。
+- **Release**：`https://github.com/MarxLuck/jianmian/releases/tag/v1.2`，标题「见一面 v1.2 · 设置瘦身、不锁死与拨号稳定性」，附件 `JianMian_v1.2.apk`（362,640 字节，SHA-256 `72f3fce8e5451838c5c6ce0fba9451872cd00bf75ba4c345de8df6b28ee9b2c8`；下载回读与本地一致，v2/v3 签名校验通过，证书 `08528dd3…46a65a`）。
 - **工作区**：干净（`dist/`、`keystore.jks` 被 `.gitignore` 排除，不进仓库）。
 
 > 历史节点留档：交接当时本地领先远端 1 个提交 `22b5fa4`，另有 14 个已修改文件 + 未跟踪的 `Ui.java`，全部未提交。下列清单即那批改动的原始快照。
@@ -126,11 +128,11 @@ M  src/com/marx/wxcall/PinReceiver.java
 ?? src/com/marx/wxcall/Ui.java
 ```
 
-**当前遗留**：无。2026-12-10 已提交、推送 `main`、打 tag `v1.1`、建 Release 并上传 `JianMian_v1.1.apk`（362,565 字节，SHA-256 `3BA5D8A5…B756FF`，证书 `08528dd3…46a65a`）。
+**当前遗留**：无。2026-12-12 已完成 v1.2 全流程：提交 `82d0411`、推送 `main`、打 tag `v1.2`、建 Release 并上传 `JianMian_v1.2.apk`（下载回读 SHA-256 与签名证书均与本地一致）。
 
 ---
 
-## 6. 已完成改动清单（按轮次；2026-12-10 已随 1.1 提交推送）
+## 6. 已完成改动清单（按轮次；v1.1 / v1.2 均已提交推送）
 
 1. **权限引导重做**（已推送部分）：参考网易样式做"应用内大引导页 + 系统设置页贴底浮层"。新增 `SYSTEM_ALERT_WINDOW`（可选，未授权降级为长 Toast）；新增 `GuideOverlay.java`。
 2. **授权流程简化**（提交 `22b5fa4`，未推送）：能弹窗的绝不跳设置页。桌面快捷方式改 `requestPinShortcut()` 直接弹系统确认框；其余权限先弹 `PermSheet` 说明用途再跳。新增 `PermSheet.java`。
@@ -140,6 +142,7 @@ M  src/com/marx/wxcall/PinReceiver.java
 6. **静音键尝试**：新增 `S_UNMUTE=11` 步，`findMuteButton()` 仅当节点明确含"已静音/取消静音/unmute"等或 checked/selected 时才点，硬性排除挂断/摄像头/免提等危险按钮，读不到就跳过。**系统反射改不了微信内部静音，只能尽力尝试，不保证成功。**
 7. **设计审计（P0/P1/P2 全部用户确认后执行）**：P0 #3/#4/#6（纯绿）；P1 #5/#7/#8（**保留轮播**，只收敛动效时长）；P2 #10/#11 按建议改。色号一个没改。
 8. **权限图文教程核实更新**：纠正"受限设置"不是小米私有而是 Android 13+ 侧载 APK 通用机制；修正 vivo/OPPO/荣耀/华为/三星路径；六个品牌 tab 全重写；小米路径以用户真机为准未动。
+9. **v1.2 改动**：设置页收纳二级「自检与诊断」；权限页 / 引导页加返回条、添加联系人不锁死；桌面小组件照片与文字分区不遮挡；拨号搜索 `ACTION_SET_TEXT` 兜底；展示页瘦身 + 远程技巧节。随 v1.2 已提交推送。
 
 ---
 
@@ -167,19 +170,22 @@ M  src/com/marx/wxcall/PinReceiver.java
   - 采用"常驻底栏"而非"content 末尾"，因为用户原话是"最下**固定**"；若想改回跟随内容末尾，把 `root.addView(footer)` 改成 `content.addView(logoRow)` 即可。
 - **说明**：`其他` 页无统一标识，底部条隐藏。荣耀/华为共页放 **HONOR + 华为** 两张官方标（用户 12-10 明确要求"一起放"）。商标使用由用户自行确认。
 
-### 8.2 上线（2026-12-10 已执行到第 3 步）
+### 8.2 上线（v1.1 / v1.2 均已完成）
 1. ✅ 用户校验教程与 APK 通过（"测试过了 没问题"）。
 2. ✅ 新版本号 1.1 → `versionCode=2 / versionName=1.1`。
 3. ✅ 一次性提交全部改动（含 `Ui.java`、6 张 logo PNG、HANDOFF.md）+ 推送 `main`（SSL 用 schannel，凭据走 wincred）+ tag `v1.1`。
 4. ✅ Release 已建：`v1.1`，标题「见一面 v1.1 · 授权流程与界面统一」，附件 `JianMian_v1.1.apk`（上传后回读校验 SHA-256 与本地一致）。
+5. ✅ 用户确认版本号 1.2 → `versionCode=3 / versionName=1.2`；重新签名 `dist/JianMian_v1.2.apk`（362,640 字节）。
+6. ✅ 提交 `82d0411` 推送 `main` + tag `v1.2`。
+7. ✅ Release 已建：`https://github.com/MarxLuck/jianmian/releases/tag/v1.2`，附件 `JianMian_v1.2.apk`（SHA-256 `72f3fce8…b2c8`，下载回读与本地一致，签名证书 `08528dd3…46a65a`）。
 
 ---
 
 ## 9. 给接手 AI 的建议工作流
 
 1. 读第 0 节三条硬约束 + `.workbuddy/memory/2026-12-10.md`（每轮改动的来龙去脉）。
-2. 需要看整体效果：直接装 `dist/JianMian_v1.1.apk`；需要改代码：从 `ConfigActivity.java` 和 `Ui.java` 入手。
+2. 需要看整体效果：直接装 `dist/JianMian_v1.2.apk`；需要改代码：从 `ConfigActivity.java` 和 `Ui.java` 入手。
 3. 每次改动后跑 `.\build.ps1` 验证 7 步通过、签名不变。构建环境：`JAVA_HOME=C:\Users\marx\jdk17\jdk-17.0.13+11`、`ANDROID_SDK_ROOT=%LOCALAPPDATA%\Android\Sdk`、`JIANMIAN_STOREPASS` 用本地私存的签名密码（**不要写进仓库**）。
 4. **除非用户明确给新版本号，否则不要 commit / push / 升版本 / 换 Release 附件。**
-5. 本机 PATH 里没有 `git`，用 Copilot 自带的那份：`C:\Users\marx\AppData\Local\github-copilot-git-2.56.1-…\cmd\git.exe`，推送时加 `-c credential.helper=wincred`。
+5. 本机 PowerShell PATH 里没有 `git`，用便携版 `D:\workbuddy\versions\5.13.1\resources\vendor\PortableGit\mingw64\bin\git.exe`（Bash 里 `git` 可用）；凭据走 wincred，Release API 复用同一 PAT + `Invoke-RestMethod`。
 6. 品牌 logo 用官方素材（`res/drawable-nodpi/logo_*.png`），不要用自绘文字标识代替。
